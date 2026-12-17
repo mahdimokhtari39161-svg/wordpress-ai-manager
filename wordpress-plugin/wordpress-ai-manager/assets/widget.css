@@ -1,0 +1,16 @@
+.wpai-widget{max-width:440px;width:100%;margin:18px auto;border:1px solid #e6e8f0;border-radius:16px;background:#fff;box-shadow:0 10px 35px rgba(20,30,55,.08);overflow:hidden;font-family:inherit;color:#20283a}
+.wpai-widget-header{display:flex;align-items:center;gap:11px;padding:14px 16px;background:#302b72;color:#fff}
+.wpai-widget-mark{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.16);font-size:21px}
+.wpai-widget-header strong,.wpai-widget-header small{display:block}
+.wpai-widget-header strong{font-size:13px;font-weight:700}
+.wpai-widget-header small{font-size:10px;opacity:.75;margin-top:3px}
+.wpai-widget-messages{height:280px;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:10px;background:#fbfbfe}
+.wpai-widget-message{max-width:88%;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.wpai-widget-assistant{align-self:flex-start;background:#f0edff;color:#33304e;border-top-right-radius:4px}
+.wpai-widget-user{align-self:flex-end;background:#eaf3ff;color:#253c5c;border-top-left-radius:4px}
+.wpai-widget-form{display:flex;gap:8px;padding:12px;border-top:1px solid #eef0f5}
+.wpai-widget-form input{flex:1;min-width:0;border:1px solid #e1e5ef;border-radius:10px;padding:10px 12px;font:inherit;font-size:12px;outline:none}
+.wpai-widget-form input:focus{border-color:#8878dd}
+.wpai-widget-form button{border:0;border-radius:10px;padding:0 15px;background:#6c58d8;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.wpai-widget-form button:disabled{opacity:.55;cursor:wait}
+.wpai-widget-note{font-size:9px;color:#99a1b0;padding:0 13px 10px;margin:0}
