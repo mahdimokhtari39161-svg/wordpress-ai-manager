@@ -2,7 +2,7 @@ services:
   - type: web
     name: wordpress-ai-manager
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
@@ -14,7 +14,7 @@ services:
       - key: APP_ADMIN_TOKEN
         generateValue: true
       - key: GROQ_MODEL
-        value: llama-3.3-70b-versatile
+        value: openai/gpt-oss-120b
       - key: WP_SITE_URL
         sync: false
       - key: WP_USERNAME
