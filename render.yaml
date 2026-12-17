@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: wordpress-ai-manager
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GROQ_API_KEY
+        sync: false
+      - key: APP_ADMIN_TOKEN
+        generateValue: true
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: WP_SITE_URL
+        sync: false
+      - key: WP_USERNAME
+        sync: false
+      - key: WP_APPLICATION_PASSWORD
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: TZ
+        value: Europe/Berlin
+      - key: DAILY_AUDIT_ENABLED
+        value: false
