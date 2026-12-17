@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>مدیر هوشمند وردپرس</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AI</div>
+        <div><strong>مدیر هوشمند</strong><small>WordPress AI Manager</small></div>
+      </div>
+      <div class="side-label">فضای کاری</div>
+      <nav class="navigation" aria-label="منوی اصلی">
+        <button class="nav-item active" data-view="overview"><span>▦</span> نمای کلی</button>
+        <button class="nav-item" data-view="assistant"><span>✦</span> دستیار هوشمند</button>
+        <button class="nav-item" data-view="seo"><span>⌕</span> بررسی سئو</button>
+        <button class="nav-item" data-view="articles"><span>✎</span> تولید مقاله</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> اتصال‌ها و تنظیمات</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-note"><span class="secure-dot"></span><div><b>حفاظت از دسترسی</b><small>کلیدها فقط سمت سرور نگهداری می‌شوند.</small></div></div>
+        <a href="https://github.com/mahdimokhtari39161-svg/wordpress-ai-manager" target="_blank" rel="noreferrer">مشاهده کد در GitHub ↗</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><span class="eyebrow">پنل مدیریت سایت</span><h1 id="page-title">نمای کلی</h1></div>
+        <div class="top-actions">
+          <span class="date-label" id="today-label"></span>
+          <button class="button button-quiet" id="refresh-status">به‌روزرسانی وضعیت</button>
+          <button class="avatar" id="logout" title="خروج از پنل">خروج</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="welcome-card">
+          <div class="welcome-copy">
+            <span class="pill">نسخه اولیه · MVP</span>
+            <h2>مدیریت سایت با یک دستیار هوشمند</h2>
+            <p>وضعیت اتصال‌ها را بررسی کن، از هوش مصنوعی سؤال بپرس، مقاله بساز و ایرادهای اولیه سئو را پیدا کن.</p>
+            <button class="button button-light" data-go="assistant">شروع گفتگو <span>←</span></button>
+          </div>
+          <div class="welcome-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="ai-core">✦</div><i>●</i><b>AI</b></div>
+        </div>
+
+        <div class="section-heading"><div><h2>وضعیت سرویس‌ها</h2><p>وضعیت پیکربندی روی سرور</p></div><span class="muted" id="health-updated">هنوز بررسی نشده</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon violet">✦</div><div><span>اتصال Groq</span><strong id="groq-status">در حال بررسی</strong><small id="groq-detail">کلید سمت سرور</small></div></article>
+          <article class="stat-card"><div class="stat-icon blue">W</div><div><span>اتصال وردپرس</span><strong id="wp-status">در حال بررسی</strong><small id="wp-detail">REST API</small></div></article>
+          <article class="stat-card"><div class="stat-icon green">✓</div><div><span>دسترسی مدیر</span><strong id="admin-status">در حال بررسی</strong><small id="admin-detail">توکن پنل</small></div></article>
+          <article class="stat-card"><div class="stat-icon orange">◷</div><div><span>بررسی روزانه</span><strong id="daily-status">خاموش</strong><small id="daily-detail">زمان‌بندی سرور</small></div></article>
+        </div>
+
+        <div class="section-heading"><div><h2>دسترسی سریع</h2><p>کارهای پرکاربرد را اجرا کن</p></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-go="assistant"><span class="quick-icon violet">✦</span><b>پرسیدن سؤال از AI</b><small>درباره محتوای سایت گفتگو کن</small><span class="quick-arrow">←</span></button>
+          <button class="quick-card" data-go="seo"><span class="quick-icon blue">⌕</span><b>اجرای بررسی سئو</b><small>صفحات منتشرشده را بررسی کن</small><span class="quick-arrow">←</span></button>
+          <button class="quick-card" data-go="articles"><span class="quick-icon green">✎</span><b>نوشتن مقاله</b><small>مقاله را به‌صورت پیش‌نویس بساز</small><span class="quick-arrow">←</span></button>
+        </div>
+
+        <div class="notice"><b>قبل از اتصال سایت</b><p>برای اتصال وردپرس باید آدرس سایت، نام کاربری اختصاصی و Application Password را در متغیرهای محیطی سرویس میزبانی وارد کنی. رمز اصلی حساب وردپرس را استفاده نکن.</p></div>
+      </section>
+
+      <section class="view" id="view-assistant">
+        <div class="section-heading"><div><h2>دستیار هوشمند سایت</h2><p>پرسش درباره محتوای منتشرشده و برنامه‌ریزی کارهای سایت</p></div><span class="pill status-pill">Groq AI</span></div>
+        <div class="chat-card">
+          <div class="chat-head"><div class="bot-avatar">✦</div><div><b>دستیار سایت</b><small><span class="live-dot"></span> آماده گفتگو پس از تنظیم کلید Groq</small></div><button class="text-button" id="clear-chat">گفتگوی جدید</button></div>
+          <div class="chat-messages" id="chat-messages">
+            <div class="message assistant"><div class="message-avatar">AI</div><div class="message-content"><p>سلام! من دستیار هوشمند سایت هستم. می‌توانم بر اساس محتوای منتشرشده سایت به پرسش‌ها جواب بدهم و برای بهبود سایت پیشنهاد بدهم.</p><small>دستیار هوشمند</small></div></div>
+          </div>
+          <form class="chat-compose" id="chat-form"><textarea id="chat-input" rows="1" placeholder="پیامت را بنویس..." required></textarea><button class="send-button" type="submit" aria-label="ارسال پیام">↑</button></form>
+          <div class="chat-foot">پاسخ‌ها با هوش مصنوعی تولید می‌شوند؛ اطلاعات قیمت، موجودی و تعهدات را قبل از ارائه به مشتری بررسی کن.</div>
+        </div>
+      </section>
+
+      <section class="view" id="view-seo">
+        <div class="section-heading"><div><h2>بررسی اولیه سئو</h2><p>تحلیل عنوان صفحه، توضیحات متا، ساختار H1 و alt تصاویر</p></div><button class="button button-primary" id="run-seo">اجرای بررسی سئو</button></div>
+        <div class="notice"><b>این گزارش چه چیزی را می‌سنجد؟</b><p>این نسخه یک بررسی فنی و محتوایی اولیه روی صفحات منتشرشده است و جایگزین Google Search Console یا ابزارهای تخصصی رتبه‌بندی نیست.</p></div>
+        <div class="seo-summary" id="seo-summary"><div class="empty-state"><span>⌕</span><b>هنوز گزارشی ساخته نشده</b><p>برای شروع، وردپرس را متصل کن و روی «اجرای بررسی سئو» بزن.</p></div></div>
+        <div class="table-wrap"><table><thead><tr><th>صفحه</th><th>آدرس</th><th>مشکلات شناسایی‌شده</th></tr></thead><tbody id="seo-rows"><tr><td colspan="3" class="table-empty">گزارش سئو در این قسمت نمایش داده می‌شود.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="view" id="view-articles">
+        <div class="section-heading"><div><h2>تولید مقاله با هوش مصنوعی</h2><p>موضوع و کلمات کلیدی را مشخص کن؛ سپس مقاله را بازبینی و به‌صورت پیش‌نویس ذخیره کن.</p></div></div>
+        <div class="article-layout">
+          <form class="panel article-form" id="article-form">
+            <label>موضوع مقاله <span>*</span><input id="article-topic" required maxlength="300" placeholder="مثلاً راهنمای انتخاب سنگ مناسب نمای ساختمان"></label>
+            <label>کلمات کلیدی پیشنهادی<input id="article-keywords" maxlength="500" placeholder="سنگ نما، خرید سنگ، سنگ ساختمانی"></label>
+            <div class="form-row">
+              <label>زبان مقاله<select id="article-language"><option>فارسی</option><option>English</option><option>العربية</option></select></label>
+              <label>مخاطب<input id="article-audience" value="مخاطبان عمومی سایت"></label>
+            </div>
+            <button class="button button-primary button-wide" type="submit" id="generate-article">✦ تولید مقاله</button>
+            <p class="form-help">مقاله تولیدشده پیش از ذخیره باید از نظر صحت اطلاعات و منابع بررسی شود.</p>
+          </form>
+          <div class="panel article-preview" id="article-preview">
+            <div class="preview-empty"><span>✎</span><b>پیش‌نمایش مقاله</b><p>پس از تولید، عنوان و خلاصه مقاله در این قسمت نشان داده می‌شود.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="section-heading"><div><h2>اتصال‌ها و تنظیمات</h2><p>مقادیر محرمانه باید فقط در تنظیمات محیطی میزبان ذخیره شوند.</p></div></div>
+        <div class="settings-grid">
+          <article class="panel settings-card"><div class="settings-icon violet">✦</div><h3>Groq AI</h3><p>کلید API برای چت و تولید مقاله.</p><div class="setting-row"><span>متغیر موردنیاز</span><code>GROQ_API_KEY</code></div><div class="setting-row"><span>مدل پیش‌فرض</span><code>llama-3.3-70b-versatile</code></div></article>
+          <article class="panel settings-card"><div class="settings-icon blue">W</div><h3>WordPress</h3><p>اتصال امن با WordPress REST API و Application Password.</p><div class="setting-row"><span>آدرس سایت</span><code>WP_SITE_URL</code></div><div class="setting-row"><span>نام کاربری</span><code>WP_USERNAME</code></div><div class="setting-row"><span>رمز برنامه</span><code>WP_APPLICATION_PASSWORD</code></div><button class="button button-outline" id="test-wordpress">آزمایش اتصال وردپرس</button><p class="inline-result" id="wp-test-result"></p></article>
+          <article class="panel settings-card"><div class="settings-icon green">⌑</div><h3>دسترسی پنل</h3><p>این توکن دسترسی به APIهای مدیریتی را کنترل می‌کند.</p><div class="setting-row"><span>متغیر موردنیاز</span><code>APP_ADMIN_TOKEN</code></div><p class="form-help">توکن را در صفحه ورود پنل وارد کن. این مقدار فقط در حافظه نشست مرورگر نگهداری می‌شود.</p></article>
+          <article class="panel settings-card"><div class="settings-icon orange">◷</div><h3>بررسی روزانه</h3><p>گزارش اولیه سئو را طبق زمان‌بندی سرور اجرا می‌کند.</p><div class="setting-row"><span>فعال‌سازی</span><code>DAILY_AUDIT_ENABLED</code></div><div class="setting-row"><span>زمان پیش‌فرض</span><code>07:00 Europe/Berlin</code></div></article>
+        </div>
+        <div class="notice notice-warning"><b>امنیت</b><p>کلید Groq، توکن مدیریت و Application Password وردپرس را در این پنل عمومی یا در GitHub وارد نکن. فقط در بخش Environment Variables سرویس میزبانی ثبت کن. مخزن کد فعلی عمومی است.</p></div>
+      </section>
+
+      <footer class="footer">WordPress AI Manager <span>نسخه ۰.۱.۰ · ابزار کمکی مدیریت سایت</span></footer>
+    </main>
+  </div>
+
+  <div class="login-overlay" id="login-overlay">
+    <form class="login-card" id="login-form">
+      <div class="login-mark">✦</div>
+      <h2>ورود به پنل مدیریت</h2>
+      <p>توکن مدیریتی تنظیم‌شده در سرور را وارد کن.</p>
+      <label for="admin-token">توکن مدیر</label>
+      <input id="admin-token" type="password" autocomplete="current-password" placeholder="APP_ADMIN_TOKEN" required>
+      <button class="button button-primary button-wide" type="submit">ورود امن</button>
+      <small id="login-error"></small>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
