@@ -29,7 +29,7 @@ The GitHub repository may be public. Anyone can read its code. Keep all credenti
 
 ## Environment variables
 - `GROQ_API_KEY`: required for AI features.
-- `GROQ_MODEL`: optional model override. Default: `llama-3.3-70b-versatile`.
+- `GROQ_MODEL`: optional model override. Default: `openai/gpt-oss-120b`. The previous Llama 3.3 70B model was shut down for free/developer tiers on August 16, 2026.
 - `APP_ADMIN_TOKEN`: required to protect dashboard/admin endpoints. Use a long random value.
 - `WP_SITE_URL`: WordPress origin, e.g. `https://example.com`.
 - `WP_USERNAME`: WordPress user with only the permissions the app needs.
@@ -44,7 +44,7 @@ Create a dedicated WordPress user with the minimum required role/capabilities. G
 Install the plugin in `wordpress-plugin/wordpress-ai-manager` by uploading the folder as a ZIP under **Plugins → Add New → Upload Plugin**. Activate it, open **Settings → AI Website Assistant**, and enter the deployed backend URL. Then add the shortcode `[wordpress_ai_assistant]` to the page where the chat should appear.
 
 ## Deploy
-The included `render.yaml` describes a Render web service on the paid Starter plan so the in-process daily schedule can run continuously. Review the current plan and billing details in Render before creating or approving the service. Connect this repository to Render, add the secret environment variables in the Render dashboard, then deploy. Do not put secret values in `render.yaml`.
+The included `render.yaml` describes a free Render web service for testing. Free services can sleep and are not suitable for reliable daily in-process scheduling or production uptime. Review current Render limits and costs before upgrading. Connect this repository to Render, add secret environment variables in the Render dashboard, then deploy. Do not put secret values in `render.yaml`.
 
 ## Current MVP limits
 - The SEO audit is a first-pass technical/content checklist, not a Google ranking guarantee.
