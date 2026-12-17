@@ -21,13 +21,6 @@ function wpai_register_settings() {
         'default' => ''
     ));
 
-    add_options_page(
-        'AI Website Assistant',
-        'AI Website Assistant',
-        'manage_options',
-        'wpai-settings',
-        'wpai_render_settings_page'
-    );
 }
 add_action('admin_init', 'wpai_register_settings');
 add_action('admin_menu', 'wpai_add_settings_menu');
