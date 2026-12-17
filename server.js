@@ -6,6 +6,7 @@ const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const cron = require("node-cron");
+const sanitizeHtml = require("sanitize-html");
 
 const { groqChat } = require("./lib/groq");
 const { testWordPressConnection, getPublishedPosts, createDraftPost } = require("./lib/wordpress");
@@ -190,7 +191,13 @@ app.post("/api/admin/articles/generate", async (req, res, next) => {
 
 app.post("/api/admin/articles/save-draft", async (req, res, next) => {
   try {
-    const { title, excerpt, content_html: content } = req.body || {};
+    const { title, excerpt, content_html: rawContent } = req.body || {};
+    const content = sanitizeHtml(String(rawContent || ""), {
+      allowedTags: ["h2", "h3", "h4", "p", "ul", "ol", "li", "strong", "em", "a", "blockquote", "br"],
+      allowedAttributes: { a: ["href", "title"] },
+      allowedSchemes: ["http", "https", "mailto"]
+    });
+    if (!content.trim()) return res.status(400).json({ error: "محتوای مقاله پس از پاک‌سازی خالی است." });
     const post = await createDraftPost({ title, excerpt, content });
     res.json({
       saved: true,
