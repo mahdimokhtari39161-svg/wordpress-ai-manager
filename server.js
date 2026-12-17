@@ -70,6 +70,7 @@ async function getSiteContext(limit = 12) {
   try {
     const posts = await getPublishedPosts(limit);
     return posts.map(post => ({
+      type: post._contentType === "page" ? "برگه" : "مقاله",
       title: post.title?.rendered || "",
       url: post.link || "",
       excerpt: (post.excerpt?.rendered || post.content?.rendered || "").replace(/<[^>]*>/g, " ").slice(0, 900)
