@@ -44,7 +44,7 @@ Create a dedicated WordPress user with the minimum required role/capabilities. G
 Install the plugin in `wordpress-plugin/wordpress-ai-manager` by uploading the folder as a ZIP under **Plugins → Add New → Upload Plugin**. Activate it, open **Settings → AI Website Assistant**, and enter the deployed backend URL. Then add the shortcode `[wordpress_ai_assistant]` to the page where the chat should appear.
 
 ## Deploy
-The included `render.yaml` describes a Render web service. Connect this repository to Render, add the secret environment variables in the Render dashboard, then deploy. Do not put secret values in `render.yaml`.
+The included `render.yaml` describes a Render web service on the paid Starter plan so the in-process daily schedule can run continuously. Review the current plan and billing details in Render before creating or approving the service. Connect this repository to Render, add the secret environment variables in the Render dashboard, then deploy. Do not put secret values in `render.yaml`.
 
 ## Current MVP limits
 - The SEO audit is a first-pass technical/content checklist, not a Google ranking guarantee.
