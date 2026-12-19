@@ -28,8 +28,10 @@ async function api(path, options = {}, admin = true) {
   const response = await fetch(path, { ...options, headers });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error([data.error, data.details].filter(Boolean).join("\n") || "درخواست ناموفق بود.");
+    const error = new Error(data.details || data.error || "درخواست ناموفق بود.");
     error.status = response.status;
+    error.serverError = data.error || "";
+    error.details = data.details || "";
     throw error;
   }
   return data;
@@ -280,7 +282,12 @@ async function testWordPress() {
     toast("اتصال وردپرس موفق بود.");
     await loadHealth();
   } catch (error) {
-    result.textContent = error.message;
+    const lines = [
+      error.serverError || "آزمایش اتصال وردپرس ناموفق بود.",
+      "وضعیت HTTP پنل: " + (error.status || "نامشخص"),
+      error.details || error.message || "سرور جزئیات بیشتری ارسال نکرده است."
+    ];
+    result.textContent = lines.join("\n");
     result.style.color = "#c18439";
   } finally {
     button.disabled = false;
