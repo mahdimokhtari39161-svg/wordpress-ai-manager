@@ -132,9 +132,18 @@ app.post("/api/admin/chat", async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-app.post("/api/admin/wordpress/test", async (_req, res, next) => {
-  try { res.json(await testWordPressConnection()); }
-  catch (error) { next(error); }
+app.post("/api/admin/wordpress/test", async (_req, res) => {
+  try {
+    res.json(await testWordPressConnection());
+  } catch (error) {
+    // This endpoint is admin-authenticated; return actionable diagnostics instead of
+    // the generic error used by the rest of the application.
+    console.error("WordPress connection test failed:", error.code || "UNKNOWN", error.message);
+    res.status(Number(error.status) || 502).json({
+      error: "آزمایش اتصال وردپرس ناموفق بود.",
+      details: error.message || "خطای نامشخص هنگام اتصال به وردپرس."
+    });
+  }
 });
 
 app.get("/api/admin/wordpress/posts", async (_req, res, next) => {
