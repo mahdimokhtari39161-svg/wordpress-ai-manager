@@ -28,7 +28,7 @@ async function api(path, options = {}, admin = true) {
   const response = await fetch(path, { ...options, headers });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error([data.error, data.details].filter(Boolean).join("\\n") || "درخواست ناموفق بود.");
+    const error = new Error([data.error, data.details].filter(Boolean).join("\n") || "درخواست ناموفق بود.");
     error.status = response.status;
     throw error;
   }
