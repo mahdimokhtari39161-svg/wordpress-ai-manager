@@ -20,6 +20,13 @@
         <button class="nav-item" data-view="assistant"><span>✦</span> دستیار هوشمند</button>
         <button class="nav-item" data-view="seo"><span>⌕</span> بررسی سئو</button>
         <button class="nav-item" data-view="articles"><span>✎</span> تولید مقاله</button>
+        <button class="nav-item" data-view="content"><span>▤</span> مدیریت محتوا</button>
+        <button class="nav-item" data-view="media"><span>▧</span> تصاویر و گالری</button>
+        <button class="nav-item" data-view="products"><span>◇</span> محصولات و قیمت</button>
+        <button class="nav-item" data-view="orders"><span>▣</span> سفارش‌ها</button>
+        <button class="nav-item" data-view="inquiries"><span>✉</span> استعلام‌ها و مشتریان</button>
+        <button class="nav-item" data-view="activity"><span>◷</span> سوابق و بازگردانی</button>
+        <button class="nav-item" data-view="reports"><span>▥</span> گزارش گوگل</button>
         <button class="nav-item" data-view="settings"><span>⚙</span> اتصال‌ها و تنظیمات</button>
       </nav>
       <div class="sidebar-bottom">
@@ -103,6 +110,105 @@
             <div class="preview-empty"><span>✎</span><b>پیش‌نمایش مقاله</b><p>پس از تولید، عنوان و خلاصه مقاله در این قسمت نشان داده می‌شود.</p></div>
           </div>
         </div>
+      </section>
+
+      <section class="view" id="view-content">
+        <div class="section-heading"><div><h2>مدیریت مقاله‌ها و برگه‌ها</h2><p>محتوا را انتخاب و ویرایش کن؛ ذخیره پیش‌فرض به‌صورت پیش‌نویس است.</p></div><button class="button button-primary" id="new-content">محتوای جدید</button></div>
+        <div class="manager-toolbar">
+          <select id="content-type"><option value="posts">مقاله‌ها</option><option value="pages">برگه‌ها</option></select>
+          <select id="content-status"><option value="any">همه وضعیت‌ها</option><option value="publish">منتشرشده</option><option value="draft">پیش‌نویس</option><option value="pending">در انتظار بررسی</option></select>
+          <input id="content-search" placeholder="جست‌وجوی عنوان">
+          <button class="button button-outline" id="load-content">نمایش محتوا</button>
+        </div>
+        <div class="manager-layout">
+          <div class="panel manager-list" id="content-list"><p class="form-help">برای نمایش مقاله‌ها یا برگه‌ها روی «نمایش محتوا» بزن.</p></div>
+          <form class="panel manager-editor" id="content-editor">
+            <h3 id="content-editor-title">ویرایشگر محتوا</h3>
+            <input id="content-id" type="hidden">
+            <label>عنوان<input id="content-title" required maxlength="180"></label>
+            <label>متن محتوا (HTML)<textarea id="content-body" rows="12"></textarea></label>
+            <label>خلاصه / چکیده<textarea id="content-excerpt" rows="3"></textarea></label>
+            <div class="form-row">
+              <label>نامک<input id="content-slug"></label>
+              <label>وضعیت<select id="content-state"><option value="draft">پیش‌نویس</option><option value="pending">در انتظار بررسی</option><option value="publish">انتشار</option></select></label>
+            </div>
+            <label>تصویر شاخص – شناسه رسانه<input id="content-featured" type="number" min="0" placeholder="اختیاری"></label>
+            <h4>تنظیمات Rank Math</h4>
+            <label>عنوان سئو<input id="content-seo-title" maxlength="180"></label>
+            <label>توضیحات متا<textarea id="content-seo-description" rows="2" maxlength="320"></textarea></label>
+            <label>کلمه کلیدی اصلی<input id="content-seo-keyword" maxlength="120"></label>
+            <button type="submit" class="button button-primary button-wide" id="save-content">ذخیره تغییرات</button>
+            <p class="form-help">قبل از ذخیره یا انتشار، پیش‌نمایش و پیام تأیید نمایش داده می‌شود. محتوای موجود بدون اقدام تو منتشر نمی‌شود.</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="view" id="view-media">
+        <div class="section-heading"><div><h2>کتابخانه تصاویر</h2><p>بارگذاری تصویر و مدیریت متن جایگزین برای دسترس‌پذیری و سئو.</p></div></div>
+        <form class="panel upload-form" id="media-upload-form">
+          <label>انتخاب تصویر<input id="media-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+          <label>متن جایگزین تصویر (alt)<input id="media-alt" maxlength="300" placeholder="مثلاً نمای نزدیک سنگ تراورتن کرم"></label>
+          <button class="button button-primary" type="submit">بارگذاری تصویر</button>
+          <p class="form-help">فرمت‌های JPG، PNG، WEBP و GIF تا حدود ۶ مگابایت پذیرفته می‌شوند.</p>
+        </form>
+        <div class="manager-toolbar"><input id="media-search" placeholder="جست‌وجوی تصاویر"><button class="button button-outline" id="load-media">بارگذاری کتابخانه</button></div>
+        <div class="media-grid" id="media-grid"><p class="form-help">برای نمایش تصاویر روی «بارگذاری کتابخانه» بزن.</p></div>
+      </section>
+
+      <section class="view" id="view-products">
+        <div class="section-heading"><div><h2>مدیریت محصولات سنگ</h2><p>اطلاعات و قیمت واقعی محصولات ووکامرس؛ محصول تازه ابتدا پیش‌نویس می‌شود.</p></div><button class="button button-primary" id="new-product">افزودن محصول</button></div>
+        <div class="manager-toolbar"><input id="product-search" placeholder="جست‌وجوی نام محصول"><button class="button button-outline" id="load-products">نمایش محصولات</button></div>
+        <div class="manager-layout">
+          <div class="panel manager-list" id="product-list"><p class="form-help">برای نمایش محصولات، ووکامرس باید فعال و REST API در دسترس باشد.</p></div>
+          <form class="panel manager-editor" id="product-editor">
+            <h3 id="product-editor-title">فرم محصول</h3>
+            <input id="product-id" type="hidden">
+            <label>نام محصول<input id="product-name" required maxlength="180"></label>
+            <label>توضیحات<textarea id="product-description" rows="5"></textarea></label>
+            <label>توضیح کوتاه<textarea id="product-short-description" rows="2"></textarea></label>
+            <div class="form-row">
+              <label>قیمت عادی<input id="product-regular-price" inputmode="decimal" placeholder="مثلاً 2500000"></label>
+              <label>قیمت تخفیفی<input id="product-sale-price" inputmode="decimal"></label>
+            </div>
+            <div class="form-row">
+              <label>موجودی<input id="product-stock" type="number" min="0"></label>
+              <label>وضعیت موجودی<select id="product-stock-status"><option value="instock">موجود</option><option value="outofstock">ناموجود</option><option value="onbackorder">پیش‌سفارش</option></select></label>
+            </div>
+            <label>شناسه تصویر شاخص<input id="product-image-id" type="number" min="0" placeholder="از کتابخانه تصاویر انتخاب کن"></label>
+            <button type="button" class="button button-outline" id="open-media-for-product">انتخاب تصویر از کتابخانه</button>
+            <label class="inline-check"><input id="product-confirm-publish" type="checkbox"> انتشار محصول پس از ذخیره (نیازمند تأیید مجدد)</label>
+            <button type="submit" class="button button-primary button-wide">ذخیره محصول</button>
+            <p class="form-help">قیمت‌ها و موجودی فقط پس از تأیید تو به ووکامرس ارسال می‌شوند. محصول جدید به‌صورت پیش‌نویس ساخته می‌شود.</p>
+          </form>
+        </div>
+      </section>
+
+      <section class="view" id="view-orders">
+        <div class="section-heading"><div><h2>سفارش‌های ووکامرس</h2><p>مشاهده سفارش‌ها و تغییر وضعیت با تأیید مدیر.</p></div><button class="button button-outline" id="load-orders">به‌روزرسانی سفارش‌ها</button></div>
+        <div class="manager-toolbar"><select id="order-status"><option value="">همه وضعیت‌ها</option><option value="pending">در انتظار پرداخت</option><option value="processing">در حال پردازش</option><option value="on-hold">متوقف</option><option value="completed">تکمیل‌شده</option><option value="cancelled">لغوشده</option></select><input id="order-search" placeholder="جست‌وجوی سفارش یا مشتری"></div>
+        <div class="table-wrap"><table><thead><tr><th>سفارش</th><th>مشتری</th><th>مبلغ</th><th>تاریخ</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="orders-body"><tr><td colspan="6" class="table-empty">برای نمایش سفارش‌ها به ووکامرس نیاز است.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="view" id="view-inquiries">
+        <div class="section-heading"><div><h2>استعلام‌ها و مشتریان</h2><p>درخواست‌هایی که از فرم استعلام سنگ ارسال شده‌اند.</p></div><button class="button button-outline" id="load-inquiries">به‌روزرسانی</button></div>
+        <div class="notice"><b>فرم استعلام سایت</b><p>برای قراردادن فرم در برگه یا صفحه محصول، از شورت‌کد [wam_stone_inquiry] استفاده کن. می‌توان برای یک محصول مشخص از [wam_stone_inquiry product="نام محصول"] استفاده کرد.</p></div>
+        <div class="table-wrap"><table><thead><tr><th>تاریخ</th><th>نام</th><th>تماس</th><th>محصول</th><th>شرح درخواست</th></tr></thead><tbody id="inquiries-body"><tr><td colspan="5" class="table-empty">هنوز استعلامی دریافت نشده است.</td></tr></tbody></table></div>
+        <div class="section-heading"><div><h2>مشتریان ووکامرس</h2><p>فهرست مشتریان ثبت‌شده در فروشگاه.</p></div><button class="button button-outline" id="load-customers">نمایش مشتریان</button></div>
+        <div class="table-wrap"><table><thead><tr><th>نام</th><th>ایمیل</th><th>تلفن</th><th>شهر</th></tr></thead><tbody id="customers-body"><tr><td colspan="4" class="table-empty">برای نمایش مشتریان، ووکامرس باید فعال باشد.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="view" id="view-activity">
+        <div class="section-heading"><div><h2>سابقه عملیات و بازگردانی</h2><p>آخرین عملیات مدیریتی که از طریق پل امن انجام شده‌اند.</p></div><button class="button button-outline" id="load-activity">به‌روزرسانی سوابق</button></div>
+        <div class="manager-layout">
+          <div class="panel"><h3>تاریخچه فعالیت</h3><div id="activity-list" class="activity-list"><p class="form-help">سوابق پس از اولین تغییر نمایش داده می‌شوند.</p></div></div>
+          <div class="panel"><h3>نسخه‌های پشتیبان تغییرات</h3><p class="form-help">نسخه‌های پیشین مقاله‌ها و برگه‌ها برای بازگردانی در دسترس هستند. این بخش جایگزین پشتیبان کامل سایت نیست.</p><div id="backup-list" class="activity-list"></div></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-reports">
+        <div class="section-heading"><div><h2>گزارش عملکرد گوگل</h2><p>اتصال اختیاری به Google Search Console برای کلیک، نمایش و جست‌وجوها.</p></div><button class="button button-outline" id="load-gsc">دریافت گزارش ۲۸ روز اخیر</button></div>
+        <div id="gsc-status" class="notice"><b>وضعیت اتصال</b><p>برای نمایش داده واقعی، باید دسترسی Search Console در Render پیکربندی شود.</p></div>
+        <div class="table-wrap"><table><thead><tr><th>عبارت جست‌وجو</th><th>صفحه</th><th>کلیک</th><th>نمایش</th><th>CTR</th><th>میانگین رتبه</th></tr></thead><tbody id="gsc-body"><tr><td colspan="6" class="table-empty">گزارش گوگل هنوز دریافت نشده است.</td></tr></tbody></table></div>
       </section>
 
       <section class="view" id="view-settings">
