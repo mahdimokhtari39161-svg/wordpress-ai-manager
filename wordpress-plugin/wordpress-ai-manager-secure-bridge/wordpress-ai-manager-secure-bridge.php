@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WordPress AI Manager Secure Bridge
  * Description: Secure server-to-server bridge for WordPress AI Manager, content, media, WooCommerce and audit history.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Requires PHP: 7.4
  */
 
@@ -419,6 +419,7 @@ final class WAM_Secure_Bridge {
     public function render_inquiry_form($atts = array()) {
         $atts = shortcode_atts(array('product' => ''), $atts, 'wam_stone_inquiry');
         $product = sanitize_text_field($atts['product']);
+        if (!$product && function_exists('is_product') && is_product()) { $product = sanitize_text_field(get_the_title(get_the_ID())); }
         ob_start();
         ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="wam-stone-inquiry" style="max-width:620px;display:grid;gap:12px">
@@ -441,6 +442,9 @@ final class WAM_Secure_Bridge {
             wp_die('درخواست معتبر نیست.', 403);
         }
         if (!empty($_POST['website'])) { wp_die('درخواست پذیرفته نشد.', 400); }
+        $client_ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : 'unknown';
+        $rate_key = 'wam_inquiry_' . hash('sha256', $client_ip);
+        if (get_transient($rate_key)) { wp_die('لطفاً کمی بعد دوباره تلاش کنید.', 429); }
         $items = get_option(self::OPTION_INQUIRIES, array());
         if (!is_array($items)) { $items = array(); }
         $item = array(
@@ -459,6 +463,7 @@ final class WAM_Secure_Bridge {
         array_unshift($items, $item);
         update_option(self::OPTION_INQUIRIES, array_slice($items, 0, 500), false);
         $this->save_activity('INQUIRY', '/wam/v1/inquiries', 201);
+        set_transient($rate_key, 1, 30);
         $admin_email = get_option('admin_email');
         if ($admin_email && $item['email']) {
             wp_mail($admin_email, 'استعلام جدید سنگ', "نام: {$item['name']}\nتماس: {$item['phone']}\nمحصول: {$item['product']}\nشرح: {$item['message']}");
