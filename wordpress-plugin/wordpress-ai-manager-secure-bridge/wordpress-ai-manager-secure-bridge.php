@@ -179,6 +179,7 @@ final class WAM_Secure_Bridge {
         if (is_array($metadata)) { wp_update_attachment_metadata($attachment_id, $metadata); }
         $alt = isset($body['alt_text']) ? sanitize_text_field($body['alt_text']) : '';
         if ($alt !== '') { update_post_meta($attachment_id, '_wp_attachment_image_alt', $alt); }
+        $this->save_activity('UPLOAD', '/wam/v1/media', 201);
         wp_send_json_success(array(
             'id' => $attachment_id,
             'url' => wp_get_attachment_url($attachment_id),
@@ -197,6 +198,9 @@ final class WAM_Secure_Bridge {
             'rank_math_description' => '_rank_math_description',
             'rank_math_focus_keyword' => '_rank_math_focus_keyword'
         );
+        $snapshot = array();
+        foreach ($map as $input => $meta_key) { $snapshot[$input] = (string) get_post_meta($post_id, $meta_key, true); }
+        $backup_id = $this->save_backup('/wam/v1/seo/' . $post_id, $snapshot);
         $saved = array();
         foreach ($map as $input => $meta_key) {
             if (array_key_exists($input, $body)) {
@@ -207,6 +211,7 @@ final class WAM_Secure_Bridge {
                 $saved[$input] = $value;
             }
         }
+        $this->save_activity('UPDATE', '/wam/v1/seo/' . $post_id, 200, $backup_id);
         return $saved;
     }
 
@@ -242,18 +247,30 @@ final class WAM_Secure_Bridge {
             $snapshot = isset($backup['snapshot']) && is_array($backup['snapshot']) ? $backup['snapshot'] : array();
             $is_post = preg_match('#^/(?:wp/v2)/(posts|pages)/([0-9]+)$#', $route, $match);
             $is_product = preg_match('#^/(?:wc/v3)/products/([0-9]+)$#', $route, $product_match);
-            if (!$is_post && !$is_product) {
+            $is_seo = preg_match('#^/wam/v1/seo/([0-9]+)$#', $route, $seo_match);
+            if (!$is_post && !$is_product && !$is_seo) {
                 wp_send_json_error(array('message' => 'بازگردانی برای این نوع داده فعال نیست.'), 400);
             }
-            $post_id = $is_post ? (int) $match[2] : (int) $product_match[1];
-            if ($is_post && !current_user_can('edit_post', $post_id)) {
+            $post_id = $is_post ? (int) $match[2] : ($is_product ? (int) $product_match[1] : (int) $seo_match[1]);
+            if (($is_post || $is_seo) && !current_user_can('edit_post', $post_id)) {
                 wp_send_json_error(array('message' => 'اجازه بازگردانی این محتوا را ندارید.'), 403);
             }
             if ($is_product && !current_user_can('edit_products')) {
                 wp_send_json_error(array('message' => 'اجازه بازگردانی محصول را ندارید.'), 403);
             }
+            if ($is_seo) {
+                $map = array('rank_math_title' => '_rank_math_title', 'rank_math_description' => '_rank_math_description', 'rank_math_focus_keyword' => '_rank_math_focus_keyword');
+                $current = array();
+                foreach ($map as $input => $meta_key) {
+                    $current[$input] = (string) get_post_meta($post_id, $meta_key, true);
+                    if (array_key_exists($input, $snapshot)) update_post_meta($post_id, $meta_key, sanitize_text_field((string) $snapshot[$input]));
+                }
+                $this->save_backup($route, $current);
+                $this->save_activity('RESTORE', $route, 200);
+                wp_send_json_success(array('restored' => true, 'id' => $post_id));
+            }
             $allowed = $is_product
-                ? array('name', 'description', 'short_description', 'regular_price', 'sale_price', 'status', 'catalog_visibility', 'manage_stock', 'stock_quantity', 'stock_status', 'categories', 'images', 'attributes', 'type')
+                ? array('name', 'description', 'short_description', 'regular_price', 'sale_price', 'status', 'catalog_visibility', 'manage_stock', 'stock_quantity', 'stock_status', 'categories', 'images', 'attributes', 'dimensions', 'type')
                 : array('title', 'content', 'excerpt', 'slug', 'status', 'featured_media');
             $payload = array_intersect_key($snapshot, array_flip($allowed));
             $request = new WP_REST_Request($is_product ? 'PUT' : 'POST', $route);
@@ -310,6 +327,7 @@ final class WAM_Secure_Bridge {
             if (array_key_exists('title', $body)) {
                 wp_update_post(array('ID' => $media_id, 'post_title' => sanitize_text_field((string) $body['title'])));
             }
+            $this->save_activity('UPDATE', $route, 200);
             wp_send_json_success(array(
                 'id' => $media_id,
                 'alt_text' => get_post_meta($media_id, '_wp_attachment_image_alt', true),
@@ -432,6 +450,7 @@ final class WAM_Secure_Bridge {
         }
         array_unshift($items, $item);
         update_option(self::OPTION_INQUIRIES, array_slice($items, 0, 500), false);
+        $this->save_activity('INQUIRY', '/wam/v1/inquiries', 201);
         $admin_email = get_option('admin_email');
         if ($admin_email && $item['email']) {
             wp_mail($admin_email, 'استعلام جدید سنگ', "نام: {$item['name']}\nتماس: {$item['phone']}\nمحصول: {$item['product']}\nشرح: {$item['message']}");
