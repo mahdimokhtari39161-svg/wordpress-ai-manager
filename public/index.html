@@ -71,7 +71,7 @@
           <button class="quick-card" data-go="articles"><span class="quick-icon green">✎</span><b>نوشتن مقاله</b><small>مقاله را به‌صورت پیش‌نویس بساز</small><span class="quick-arrow">←</span></button>
         </div>
 
-        <div class="notice"><b>قبل از اتصال سایت</b><p>برای اتصال وردپرس باید آدرس سایت، نام کاربری اختصاصی و Application Password را در متغیرهای محیطی سرویس میزبانی وارد کنی. رمز اصلی حساب وردپرس را استفاده نکن.</p></div>
+        <div class="notice"><b>قبل از اتصال سایت</b><p>برای اتصال وردپرس از افزونه Secure Bridge و متغیر WP_BRIDGE_TOKEN استفاده می‌شود. کلیدهای محرمانه را فقط در Render نگه دار.</p></div>
       </section>
 
       <section class="view" id="view-assistant">
@@ -216,7 +216,7 @@
         <div class="section-heading"><div><h2>اتصال‌ها و تنظیمات</h2><p>مقادیر محرمانه باید فقط در تنظیمات محیطی میزبان ذخیره شوند.</p></div></div>
         <div class="settings-grid">
           <article class="panel settings-card"><div class="settings-icon violet">✦</div><h3>Groq AI</h3><p>کلید API برای چت و تولید مقاله.</p><div class="setting-row"><span>متغیر موردنیاز</span><code>GROQ_API_KEY</code></div><div class="setting-row"><span>مدل پیش‌فرض</span><code>llama-3.3-70b-versatile</code></div></article>
-          <article class="panel settings-card"><div class="settings-icon blue">W</div><h3>WordPress</h3><p>اتصال امن با WordPress REST API و Application Password.</p><div class="setting-row"><span>آدرس سایت</span><code>WP_SITE_URL</code></div><div class="setting-row"><span>نام کاربری</span><code>WP_USERNAME</code></div><div class="setting-row"><span>رمز برنامه</span><code>WP_APPLICATION_PASSWORD</code></div><button class="button button-outline" id="test-wordpress">آزمایش اتصال وردپرس</button><p class="inline-result" id="wp-test-result"></p></article>
+          <article class="panel settings-card"><div class="settings-icon blue">W</div><h3>WordPress</h3><p>اتصال امن از طریق افزونه Secure Bridge وردپرس.</p><div class="setting-row"><span>آدرس سایت</span><code>WP_SITE_URL</code></div><div class="setting-row"><span>نام کاربری</span><code>WP_USERNAME</code></div><div class="setting-row"><span>کلید پل امن</span><code>WP_BRIDGE_TOKEN</code></div><button class="button button-outline" id="test-wordpress">آزمایش اتصال وردپرس</button><p class="inline-result" id="wp-test-result"></p></article>
           <article class="panel settings-card"><div class="settings-icon green">⌑</div><h3>دسترسی پنل</h3><p>این توکن دسترسی به APIهای مدیریتی را کنترل می‌کند.</p><div class="setting-row"><span>متغیر موردنیاز</span><code>APP_ADMIN_TOKEN</code></div><p class="form-help">توکن را در صفحه ورود پنل وارد کن. این مقدار فقط در حافظه نشست مرورگر نگهداری می‌شود.</p></article>
           <article class="panel settings-card"><div class="settings-icon orange">◷</div><h3>بررسی روزانه</h3><p>گزارش اولیه سئو را طبق زمان‌بندی سرور اجرا می‌کند.</p><div class="setting-row"><span>فعال‌سازی</span><code>DAILY_AUDIT_ENABLED</code></div><div class="setting-row"><span>زمان پیش‌فرض</span><code>07:00 Europe/Berlin</code></div></article>
         </div>
