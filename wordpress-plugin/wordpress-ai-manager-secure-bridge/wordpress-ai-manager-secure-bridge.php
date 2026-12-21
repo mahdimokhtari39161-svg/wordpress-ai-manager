@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: WordPress AI Manager Secure Bridge
- * Description: Secure server-to-server bridge for WordPress AI Manager when hosting blocks REST API Authorization headers.
- * Version: 1.0.0
+ * Description: Secure server-to-server bridge for WordPress AI Manager, content, media, WooCommerce and audit history.
+ * Version: 1.1.0
  * Requires PHP: 7.4
  */
 
@@ -11,6 +11,9 @@ if (!defined('ABSPATH')) { exit; }
 final class WAM_Secure_Bridge {
     const OPTION_TOKEN = 'wam_secure_bridge_token';
     const OPTION_USER  = 'wam_secure_bridge_user_id';
+    const OPTION_ACTIVITY = 'wam_secure_bridge_activity';
+    const OPTION_BACKUPS = 'wam_secure_bridge_backups';
+    const OPTION_INQUIRIES = 'wam_secure_bridge_inquiries';
     const ACTION       = 'wam_secure_bridge';
 
     public function __construct() {
@@ -18,6 +21,10 @@ final class WAM_Secure_Bridge {
         add_action('wp_ajax_nopriv_' . self::ACTION, array($this, 'handle'));
         add_action('admin_menu', array($this, 'admin_menu'));
         add_action('admin_post_wam_save_bridge', array($this, 'save_settings'));
+        add_action('admin_post_wam_submit_inquiry', array($this, 'submit_inquiry'));
+        add_action('admin_post_nopriv_wam_submit_inquiry', array($this, 'submit_inquiry'));
+        add_shortcode('wam_stone_inquiry', array($this, 'render_inquiry_form'));
+        add_action('admin_notices', array($this, 'inquiry_notice'));
     }
 
     public function admin_menu() {
@@ -36,7 +43,7 @@ final class WAM_Secure_Bridge {
         ?>
         <div class="wrap" dir="rtl">
             <h1>اتصال امن WordPress AI Manager</h1>
-            <p>این افزونه درخواست‌های سرور هوش مصنوعی را داخل وردپرس اجرا می‌کند و برای شرایطی طراحی شده که هاست هدر Authorization را مسدود می‌کند.</p>
+            <p>این افزونه ارتباط امن سرور AI Manager با وردپرس را فراهم می‌کند.</p>
             <p><strong>وضعیت:</strong> <?php echo $configured ? 'کلید اتصال تنظیم شده است.' : 'هنوز کلید اتصال تنظیم نشده است.'; ?></p>
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
                 <input type="hidden" name="action" value="wam_save_bridge">
@@ -45,11 +52,16 @@ final class WAM_Secure_Bridge {
                     <th scope="row"><label for="wam_bridge_token">کلید محرمانه اتصال</label></th>
                     <td>
                         <input type="password" id="wam_bridge_token" name="wam_bridge_token" class="regular-text" autocomplete="new-password" required>
-                        <p class="description">یک کلید تصادفی طولانی (حداقل ۴۰ کاراکتر) بسازید. همین مقدار را فقط در متغیر WP_BRIDGE_TOKEN در Render قرار دهید. این مقدار در سایت نمایش داده نمی‌شود.</p>
+                        <p class="description">یک کلید تصادفی حداقل ۴۰ کاراکتری وارد کنید. همان مقدار باید فقط در متغیر WP_BRIDGE_TOKEN در Render ذخیره شود. مقدار قبلی نمایش داده نمی‌شود.</p>
                     </td>
                 </tr></table>
                 <?php submit_button('ذخیره کلید اتصال'); ?>
             </form>
+            <hr>
+            <h2>فرم استعلام سنگ</h2>
+            <p>برای نمایش فرم استعلام در یک برگه، شورت‌کد زیر را در محتوای برگه قرار دهید:</p>
+            <code>[wam_stone_inquiry]</code>
+            <p>درخواست‌ها در پنل AI Manager و در بخش «استعلام‌ها» قابل مشاهده خواهند بود.</p>
         </div>
         <?php
     }
@@ -67,6 +79,188 @@ final class WAM_Secure_Bridge {
         exit;
     }
 
+    private function save_activity($method, $route, $status, $backup_id = '') {
+        $items = get_option(self::OPTION_ACTIVITY, array());
+        if (!is_array($items)) { $items = array(); }
+        array_unshift($items, array(
+            'id' => wp_generate_uuid4(),
+            'date' => current_time('mysql', true),
+            'method' => sanitize_text_field($method),
+            'route' => sanitize_text_field($route),
+            'status' => (int) $status,
+            'user_id' => get_current_user_id(),
+            'backup_id' => sanitize_text_field($backup_id)
+        ));
+        update_option(self::OPTION_ACTIVITY, array_slice($items, 0, 250), false);
+    }
+
+    private function save_backup($route, $snapshot) {
+        $backups = get_option(self::OPTION_BACKUPS, array());
+        if (!is_array($backups)) { $backups = array(); }
+        $id = wp_generate_uuid4();
+        array_unshift($backups, array(
+            'id' => $id,
+            'date' => current_time('mysql', true),
+            'route' => $route,
+            'snapshot' => $snapshot
+        ));
+        update_option(self::OPTION_BACKUPS, array_slice($backups, 0, 100), false);
+        return $id;
+    }
+
+    private function get_rest_data($route) {
+        $parts = wp_parse_url('/' . ltrim($route, '/'));
+        $request = new WP_REST_Request('GET', isset($parts['path']) ? $parts['path'] : '/');
+        if (!empty($parts['query'])) {
+            $query = array();
+            parse_str($parts['query'], $query);
+            $request->set_query_params($query);
+        }
+        $response = rest_do_request($request);
+        if (is_wp_error($response) || $response->get_status() >= 400) { return null; }
+        return rest_get_server()->response_to_data($response, false);
+    }
+
+    private function handle_media_upload($body) {
+        if (!current_user_can('upload_files')) {
+            wp_send_json_error(array('message' => 'کاربر اتصال اجازه بارگذاری رسانه ندارد.'), 403);
+        }
+        $mime = isset($body['mime_type']) ? sanitize_mime_type($body['mime_type']) : '';
+        $allowed = array('image/jpeg', 'image/png', 'image/webp', 'image/gif');
+        if (!in_array($mime, $allowed, true)) {
+            wp_send_json_error(array('message' => 'فقط تصویر JPG، PNG، WEBP یا GIF مجاز است.'), 415);
+        }
+        $encoded = isset($body['data_base64']) ? (string) $body['data_base64'] : '';
+        if ($encoded === '' || strlen($encoded) > 9000000) {
+            wp_send_json_error(array('message' => 'فایل خالی یا بزرگ‌تر از حد مجاز است (حداکثر حدود ۶ مگابایت).'), 413);
+        }
+        $binary = base64_decode($encoded, true);
+        if ($binary === false || strlen($binary) > 6500000) {
+            wp_send_json_error(array('message' => 'محتوای فایل معتبر نیست یا حجم آن زیاد است.'), 400);
+        }
+        $upload_dir = wp_upload_dir();
+        if (!empty($upload_dir['error'])) {
+            wp_send_json_error(array('message' => 'مسیر بارگذاری وردپرس در دسترس نیست.'), 500);
+        }
+        $name = isset($body['filename']) ? sanitize_file_name($body['filename']) : 'wam-image';
+        $extension = $mime === 'image/jpeg' ? 'jpg' : ($mime === 'image/png' ? 'png' : ($mime === 'image/webp' ? 'webp' : 'gif'));
+        if (!$name || !preg_match('/\.(jpg|jpeg|png|webp|gif)$/i', $name)) { $name .= '.' . $extension; }
+        $tmp = wp_tempnam($name);
+        if (!$tmp || file_put_contents($tmp, $binary) === false) {
+            wp_send_json_error(array('message' => 'ذخیره موقت تصویر ناموفق بود.'), 500);
+        }
+        $image_info = @getimagesize($tmp);
+        if (!$image_info || empty($image_info['mime']) || $image_info['mime'] !== $mime) {
+            @unlink($tmp);
+            wp_send_json_error(array('message' => 'فایل ارسالی یک تصویر معتبر با نوع اعلام‌شده نیست.'), 415);
+        }
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+        $file = array('name' => $name, 'type' => $mime, 'tmp_name' => $tmp, 'error' => 0, 'size' => strlen($binary));
+        $overrides = array('test_form' => false, 'mimes' => array('jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'));
+        $moved = wp_handle_sideload($file, $overrides);
+        if (!empty($moved['error'])) {
+            @unlink($tmp);
+            wp_send_json_error(array('message' => $moved['error']), 500);
+        }
+        $attachment = array(
+            'post_mime_type' => $moved['type'],
+            'post_title' => sanitize_text_field(pathinfo($name, PATHINFO_FILENAME)),
+            'post_content' => '',
+            'post_status' => 'inherit'
+        );
+        $attachment_id = wp_insert_attachment($attachment, $moved['file']);
+        if (is_wp_error($attachment_id)) {
+            @unlink($moved['file']);
+            wp_send_json_error(array('message' => $attachment_id->get_error_message()), 500);
+        }
+        $metadata = wp_generate_attachment_metadata($attachment_id, $moved['file']);
+        if (is_array($metadata)) { wp_update_attachment_metadata($attachment_id, $metadata); }
+        $alt = isset($body['alt_text']) ? sanitize_text_field($body['alt_text']) : '';
+        if ($alt !== '') { update_post_meta($attachment_id, '_wp_attachment_image_alt', $alt); }
+        wp_send_json_success(array(
+            'id' => $attachment_id,
+            'url' => wp_get_attachment_url($attachment_id),
+            'alt_text' => get_post_meta($attachment_id, '_wp_attachment_image_alt', true),
+            'mime_type' => $moved['type']
+        ));
+    }
+
+    private function handle_seo_update($post_id, $body) {
+        $post = get_post($post_id);
+        if (!$post || !current_user_can('edit_post', $post_id)) {
+            wp_send_json_error(array('message' => 'صفحه پیدا نشد یا اجازه ویرایش آن وجود ندارد.'), 403);
+        }
+        $map = array(
+            'rank_math_title' => '_rank_math_title',
+            'rank_math_description' => '_rank_math_description',
+            'rank_math_focus_keyword' => '_rank_math_focus_keyword'
+        );
+        $saved = array();
+        foreach ($map as $input => $meta_key) {
+            if (array_key_exists($input, $body)) {
+                $value = $input === 'rank_math_description'
+                    ? sanitize_textarea_field((string) $body[$input])
+                    : sanitize_text_field((string) $body[$input]);
+                update_post_meta($post_id, $meta_key, $value);
+                $saved[$input] = $value;
+            }
+        }
+        return $saved;
+    }
+
+    private function handle_inquiries($method, $body) {
+        $items = get_option(self::OPTION_INQUIRIES, array());
+        if (!is_array($items)) { $items = array(); }
+        if ($method === 'GET') { wp_send_json_success(array('inquiries' => $items)); }
+        if ($method !== 'POST') { wp_send_json_error(array('message' => 'روش درخواست مجاز نیست.'), 405); }
+        $item = array(
+            'id' => wp_generate_uuid4(),
+            'date' => current_time('mysql', true),
+            'name' => sanitize_text_field($body['name'] ?? ''),
+            'email' => sanitize_email($body['email'] ?? ''),
+            'phone' => sanitize_text_field($body['phone'] ?? ''),
+            'product' => sanitize_text_field($body['product'] ?? ''),
+            'message' => sanitize_textarea_field($body['message'] ?? ''),
+            'status' => 'new'
+        );
+        if (!$item['name'] || (!$item['email'] && !$item['phone']) || !$item['message']) {
+            wp_send_json_error(array('message' => 'نام، یکی از راه‌های تماس و شرح درخواست الزامی است.'), 400);
+        }
+        array_unshift($items, $item);
+        update_option(self::OPTION_INQUIRIES, array_slice($items, 0, 500), false);
+        wp_send_json_success(array('inquiry' => $item));
+    }
+
+    private function restore_backup($backup_id) {
+        $backups = get_option(self::OPTION_BACKUPS, array());
+        if (!is_array($backups)) { $backups = array(); }
+        foreach ($backups as $backup) {
+            if (!isset($backup['id']) || !hash_equals((string) $backup['id'], (string) $backup_id)) { continue; }
+            $route = isset($backup['route']) ? $backup['route'] : '';
+            $snapshot = isset($backup['snapshot']) && is_array($backup['snapshot']) ? $backup['snapshot'] : array();
+            if (!preg_match('#^/(?:wp/v2)/(posts|pages)/([0-9]+)$#', $route, $match)) {
+                wp_send_json_error(array('message' => 'بازگردانی خودکار فعلاً فقط برای مقاله‌ها و برگه‌ها فعال است.'), 400);
+            }
+            $post_id = (int) $match[2];
+            if (!current_user_can('edit_post', $post_id)) {
+                wp_send_json_error(array('message' => 'اجازه بازگردانی این محتوا را ندارید.'), 403);
+            }
+            $allowed = array('title', 'content', 'excerpt', 'slug', 'status', 'featured_media');
+            $payload = array_intersect_key($snapshot, array_flip($allowed));
+            $request = new WP_REST_Request('POST', $route);
+            $request->set_body_params($payload);
+            $response = rest_do_request($request);
+            if (is_wp_error($response) || $response->get_status() >= 400) {
+                wp_send_json_error(array('message' => 'بازگردانی محتوا ناموفق بود.'), 500);
+            }
+            $this->save_activity('RESTORE', $route, $response->get_status());
+            wp_send_json_success(array('restored' => true, 'id' => $post_id));
+        }
+        wp_send_json_error(array('message' => 'نسخه پشتیبان پیدا نشد.'), 404);
+    }
+
     public function handle() {
         $saved = (string) get_option(self::OPTION_TOKEN, '');
         $provided = isset($_POST['token']) ? (string) wp_unslash($_POST['token']) : '';
@@ -76,17 +270,15 @@ final class WAM_Secure_Bridge {
 
         $user_id = (int) get_option(self::OPTION_USER, 0);
         $user = get_user_by('id', $user_id);
-        if (!$user || !user_can($user, 'edit_posts')) {
-            wp_send_json_error(array('message' => 'کاربر مدیریتی افزونه معتبر نیست.'), 403);
+        if (!$user || !(user_can($user, 'manage_options') || user_can($user, 'edit_posts') || user_can($user, 'manage_woocommerce') || user_can($user, 'edit_products'))) {
+            wp_send_json_error(array('message' => 'کاربر اتصال دسترسی مدیریتی کافی ندارد.'), 403);
         }
 
-        $route = isset($_POST['route']) ? (string) wp_unslash($_POST['route']) : '';
+        wp_set_current_user($user_id);
+        $route = isset($_POST['route']) ? '/' . ltrim((string) wp_unslash($_POST['route']), '/') : '';
         $method = isset($_POST['method']) ? strtoupper((string) wp_unslash($_POST['method'])) : 'GET';
         $body_raw = isset($_POST['body']) ? (string) wp_unslash($_POST['body']) : '';
-        if (!preg_match('#^/wp/v2/[a-zA-Z0-9_/-]+(?:\?[a-zA-Z0-9_=%&.,+-]*)?$#', $route)) {
-            wp_send_json_error(array('message' => 'مسیر REST API مجاز نیست.'), 400);
-        }
-        if (!in_array($method, array('GET', 'POST'), true)) {
+        if (!in_array($method, array('GET', 'POST', 'PUT', 'PATCH', 'DELETE'), true)) {
             wp_send_json_error(array('message' => 'روش درخواست مجاز نیست.'), 405);
         }
         $body = array();
@@ -96,26 +288,115 @@ final class WAM_Secure_Bridge {
             $body = $decoded;
         }
 
-        wp_set_current_user($user_id);
-        $route_parts = wp_parse_url('/' . ltrim($route, '/'));
-        $request = new WP_REST_Request($method, isset($route_parts['path']) ? $route_parts['path'] : '/');
-        if (!empty($route_parts['query'])) {
-            $query_params = array();
-            parse_str($route_parts['query'], $query_params);
-            $request->set_query_params($query_params);
+        if ($route === '/wam/v1/media' && $method === 'POST') { $this->handle_media_upload($body); }
+        if (preg_match('#^/wam/v1/seo/([0-9]+)$#', $route, $seo_match) && $method === 'POST') {
+            wp_send_json_success($this->handle_seo_update((int) $seo_match[1], $body));
         }
-        if ($method === 'POST') { $request->set_body_params($body); }
+        if ($route === '/wam/v1/activity' && $method === 'GET') {
+            $items = get_option(self::OPTION_ACTIVITY, array());
+            wp_send_json_success(array('activity' => is_array($items) ? $items : array()));
+        }
+        if ($route === '/wam/v1/backups' && $method === 'GET') {
+            $items = get_option(self::OPTION_BACKUPS, array());
+            $safe = array();
+            foreach (is_array($items) ? $items : array() as $item) {
+                $safe[] = array('id' => $item['id'] ?? '', 'date' => $item['date'] ?? '', 'route' => $item['route'] ?? '');
+            }
+            wp_send_json_success(array('backups' => $safe));
+        }
+        if (preg_match('#^/wam/v1/backups/([a-f0-9-]+)/restore$#i', $route, $restore_match) && $method === 'POST') {
+            $this->restore_backup($restore_match[1]);
+        }
+        if ($route === '/wam/v1/inquiries') { $this->handle_inquiries($method, $body); }
+
+        if (!preg_match('#^/(?:wp/v2|wc/v3)/[A-Za-z0-9_./-]+(?:\?[A-Za-z0-9_=%&.,+:%-]*)?$#', $route)) {
+            wp_send_json_error(array('message' => 'مسیر REST API مجاز نیست.'), 400);
+        }
+
+        $parts = wp_parse_url($route);
+        $api_route = isset($parts['path']) ? $parts['path'] : '/';
+        $query = array();
+        if (!empty($parts['query'])) { parse_str($parts['query'], $query); }
+        $rest_path = $api_route;
+        $backup_id = '';
+        if ($method !== 'GET' && preg_match('#^/(?:wp/v2)/(posts|pages)/([0-9]+)$#', $api_route, $entity_match)) {
+            $snapshot = $this->get_rest_data($route);
+            if (is_array($snapshot)) { $backup_id = $this->save_backup($api_route, $snapshot); }
+        }
+
+        $request = new WP_REST_Request($method, $rest_path);
+        if ($query) { $request->set_query_params($query); }
+        if ($method === 'POST' || $method === 'PUT' || $method === 'PATCH') { $request->set_body_params($body); }
         $response = rest_do_request($request);
         if (is_wp_error($response)) {
+            $this->save_activity($method, $api_route, 500, $backup_id);
             wp_send_json_error(array('message' => $response->get_error_message()), 500);
         }
-        $server_response = rest_get_server()->response_to_data($response, false);
         $status = $response->get_status();
+        $data = rest_get_server()->response_to_data($response, false);
+        $this->save_activity($method, $api_route, $status, $backup_id);
         if ($status >= 400) {
-            $message = is_array($server_response) && isset($server_response['message']) ? $server_response['message'] : 'WordPress REST request failed.';
-            wp_send_json_error(array('message' => $message, 'code' => is_array($server_response) && isset($server_response['code']) ? $server_response['code'] : 'WP_REST_ERROR'), $status);
+            $message = is_array($data) && isset($data['message']) ? $data['message'] : 'WordPress REST request failed.';
+            wp_send_json_error(array('message' => $message, 'code' => is_array($data) && isset($data['code']) ? $data['code'] : 'WP_REST_ERROR'), $status);
         }
-        wp_send_json_success($server_response, $status);
+        wp_send_json_success($data, $status);
+    }
+
+    public function render_inquiry_form($atts = array()) {
+        $atts = shortcode_atts(array('product' => ''), $atts, 'wam_stone_inquiry');
+        $product = sanitize_text_field($atts['product']);
+        ob_start();
+        ?>
+        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="wam-stone-inquiry" style="max-width:620px;display:grid;gap:12px">
+            <input type="hidden" name="action" value="wam_submit_inquiry">
+            <input type="hidden" name="product" value="<?php echo esc_attr($product); ?>">
+            <?php wp_nonce_field('wam_submit_inquiry'); ?>
+            <label>نام و نام خانوادگی<input required name="name" maxlength="120"></label>
+            <label>ایمیل<input type="email" name="email" maxlength="190"></label>
+            <label>شماره تماس<input name="phone" maxlength="40"></label>
+            <label>شرح درخواست<textarea required name="message" rows="5" maxlength="3000"></textarea></label>
+            <label style="position:absolute;left:-9999px" aria-hidden="true">این فیلد را خالی بگذارید<input name="website" tabindex="-1" autocomplete="off"></label>
+            <button type="submit">ارسال استعلام</button>
+        </form>
+        <?php
+        return ob_get_clean();
+    }
+
+    public function submit_inquiry() {
+        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['_wpnonce'])), 'wam_submit_inquiry')) {
+            wp_die('درخواست معتبر نیست.', 403);
+        }
+        if (!empty($_POST['website'])) { wp_die('درخواست پذیرفته نشد.', 400); }
+        $items = get_option(self::OPTION_INQUIRIES, array());
+        if (!is_array($items)) { $items = array(); }
+        $item = array(
+            'id' => wp_generate_uuid4(),
+            'date' => current_time('mysql', true),
+            'name' => sanitize_text_field(wp_unslash($_POST['name'] ?? '')),
+            'email' => sanitize_email(wp_unslash($_POST['email'] ?? '')),
+            'phone' => sanitize_text_field(wp_unslash($_POST['phone'] ?? '')),
+            'product' => sanitize_text_field(wp_unslash($_POST['product'] ?? '')),
+            'message' => sanitize_textarea_field(wp_unslash($_POST['message'] ?? '')),
+            'status' => 'new'
+        );
+        if (!$item['name'] || (!$item['email'] && !$item['phone']) || !$item['message']) {
+            wp_die('لطفاً نام، راه تماس و شرح درخواست را کامل کنید.', 400);
+        }
+        array_unshift($items, $item);
+        update_option(self::OPTION_INQUIRIES, array_slice($items, 0, 500), false);
+        $admin_email = get_option('admin_email');
+        if ($admin_email && $item['email']) {
+            wp_mail($admin_email, 'استعلام جدید سنگ', "نام: {$item['name']}\nتماس: {$item['phone']}\nمحصول: {$item['product']}\nشرح: {$item['message']}");
+        }
+        $referer = wp_get_referer() ? wp_get_referer() : home_url('/');
+        wp_safe_redirect(add_query_arg('wam_inquiry', 'sent', $referer));
+        exit;
+    }
+
+    public function inquiry_notice() {
+        if (isset($_GET['wam_inquiry']) && sanitize_text_field(wp_unslash($_GET['wam_inquiry'])) === 'sent') {
+            echo '<div class="notice notice-success is-dismissible"><p>درخواست شما ثبت شد. با شما تماس خواهیم گرفت.</p></div>';
+        }
     }
 }
 
