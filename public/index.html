@@ -75,7 +75,17 @@
       </section>
 
       <section class="view" id="view-assistant">
-        <div class="section-heading"><div><h2>دستیار هوشمند سایت</h2><p>پرسش درباره محتوای منتشرشده و برنامه‌ریزی کارهای سایت</p></div><span class="pill status-pill">Groq AI</span></div>
+        <div class="section-heading"><div><h2>دستیار هوشمند سایت</h2><p>پرسش، تولید محتوا و آماده‌سازی تغییرات مدیریتی با تأیید نهایی تو</p></div><span class="pill status-pill">Groq AI</span></div>
+        <div class="panel command-panel">
+          <h3>فرمان مدیریتی با تأیید تو</h3>
+          <p class="form-help">مثلاً: «برای راهنمای خرید سنگ یک مقاله جدید بساز» یا «قیمت محصول تراورتن کرم را به ۲۵۰۰۰۰۰ تغییر بده». ابتدا پیشنهاد و فهرست تغییرات نمایش داده می‌شود؛ بدون تأیید تو چیزی اجرا نمی‌شود.</p>
+          <form id="command-form">
+            <textarea id="command-input" rows="3" maxlength="2000" placeholder="دستور مدیریتی را به فارسی بنویس..." required></textarea>
+            <button type="submit" class="button button-primary" id="plan-command">تحلیل دستور و آماده‌سازی پیشنهاد</button>
+          </form>
+          <div id="command-plan" class="command-plan" aria-live="polite"><p class="form-help">هنوز پیشنهادی ساخته نشده است.</p></div>
+          <button type="button" class="button button-primary" id="execute-command" disabled>تأیید و اجرای تغییر</button>
+        </div>
         <div class="chat-card">
           <div class="chat-head"><div class="bot-avatar">✦</div><div><b>دستیار سایت</b><small><span class="live-dot"></span> آماده گفتگو پس از تنظیم کلید Groq</small></div><button class="text-button" id="clear-chat">گفتگوی جدید</button></div>
           <div class="chat-messages" id="chat-messages">
