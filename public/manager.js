@@ -255,6 +255,17 @@
         const caption = el("div", "media-caption");
         caption.append(el("strong", "", item.title?.rendered || ("تصویر " + item.id)));
         caption.append(el("small", "", "شناسه: " + item.id));
+        const altInput = el("input", "media-alt-input");
+        altInput.value = item.alt_text || "";
+        altInput.placeholder = "متن جایگزین تصویر";
+        const saveAlt = el("button", "button button-outline", "ذخیره عنوان و alt");
+        saveAlt.type = "button";
+        saveAlt.addEventListener("click", async () => {
+          try {
+            await managerApi("/api/admin/media/" + item.id, { method: "PUT", body: JSON.stringify({ title: item.title?.rendered || "", altText: altInput.value }) });
+            window.alert("اطلاعات تصویر ذخیره شد.");
+          } catch (error) { window.alert(error.message); }
+        });
         const choose = el("button", "button button-outline", "انتخاب تصویر");
         choose.type = "button";
         choose.addEventListener("click", () => {
@@ -267,7 +278,7 @@
           }
           window.alert("شناسه تصویر " + item.id + " انتخاب شد. برای ثبت نهایی، فرم مربوطه را ذخیره کن.");
         });
-        card.append(image, caption, choose);
+        card.append(image, caption, altInput, saveAlt, choose);
         grid.append(card);
       });
     } catch (error) { showError(grid, "دریافت کتابخانه تصاویر ناموفق بود: " + error.message); }
@@ -364,7 +375,17 @@
       result.items.forEach(item => {
         const row = el("tr");
         [formatDate(item.date), item.name, [item.phone,item.email].filter(Boolean).join(" · "), item.product || "—", item.message].forEach(value => row.append(el("td", "", value)));
-        body.append(row);
+        const statusCell = el("td");
+        const status = el("select");
+        [["new","جدید"],["contacted","تماس گرفته شد"],["quoted","قیمت ارسال شد"],["closed","بسته شد"]].forEach(([value,label]) => {
+          const option = el("option", "", label); option.value = value; if ((item.status || "new") === value) option.selected = true; status.append(option);
+        });
+        const save = el("button", "button button-outline", "ذخیره");
+        save.addEventListener("click", async () => {
+          try { await managerApi("/api/admin/inquiries/" + encodeURIComponent(item.id) + "/status", { method:"PUT", body:JSON.stringify({status:status.value}) }); window.alert("وضعیت استعلام ثبت شد."); }
+          catch(error) { window.alert(error.message); }
+        });
+        statusCell.append(status, save); row.append(statusCell); body.append(row);
       });
     } catch (error) { body.replaceChildren(el("tr", "", el("td", "table-empty", error.message))); }
   }
