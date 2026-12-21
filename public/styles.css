@@ -105,3 +105,20 @@ button{cursor:pointer}
 #execute-command{justify-self:start}
 .media-alt-input{width:100%;border:1px solid #e2e6ef;background:#fff;border-radius:8px;padding:8px;font:inherit;font-size:10px;min-width:0}
 @media(max-width:760px){.command-panel{padding:14px}.command-fields{font-size:8px}}
+/* Fix laptop sidebar menu overflow */
+.brand,
+.side-label,
+.sidebar-bottom {
+  flex-shrink: 0;
+}
+
+.navigation {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #48536a transparent;
+  padding-bottom: 8px;
+}
