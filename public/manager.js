@@ -7,7 +7,7 @@
     else if (value !== undefined && value !== null) node.textContent = String(value);
     return node;
   };
-  const state = { contentType: "posts", selectedProduct: null, mediaTarget: "product" };
+  const state = { contentType: "posts", selectedProduct: null, mediaTarget: "product", categories: [] };
 
   async function managerApi(path, options = {}) {
     const token = sessionStorage.getItem("wpai_admin_token") || "";
@@ -146,6 +146,7 @@
     $("#product-name").value = "";
     $("#product-description").value = "";
     $("#product-short-description").value = "";
+    $("#product-categories").selectedIndex = -1;
     $("#product-regular-price").value = "";
     $("#product-sale-price").value = "";
     $("#product-stock").value = "";
@@ -162,6 +163,8 @@
     $("#product-name").value = item.name || "";
     $("#product-description").value = item.description || "";
     $("#product-short-description").value = item.short_description || "";
+    const selectedCategoryIds = new Set((item.categories || []).map(category => Number(category.id)));
+    Array.from($("#product-categories").options).forEach(option => { option.selected = selectedCategoryIds.has(Number(option.value)); });
     $("#product-regular-price").value = item.regular_price || "";
     $("#product-sale-price").value = item.sale_price || "";
     $("#product-stock").value = item.stock_quantity ?? "";
@@ -172,10 +175,29 @@
     $("#product-editor-title").textContent = "ویرایش محصول شماره " + item.id;
   }
 
+  async function loadProductCategories() {
+    try {
+      const result = await managerApi("/api/admin/product-categories");
+      state.categories = result.items || [];
+      const select = $("#product-categories");
+      const selected = new Set(Array.from(select.selectedOptions).map(option => Number(option.value)));
+      select.replaceChildren();
+      state.categories.forEach(category => {
+        const option = el("option", "", category.name);
+        option.value = category.id;
+        option.selected = selected.has(Number(category.id));
+        select.append(option);
+      });
+    } catch (error) {
+      $("#product-categories").replaceChildren(el("option", "", "دسته‌بندی در دسترس نیست"));
+    }
+  }
+
   async function loadProducts() {
     const list = $("#product-list");
     list.textContent = "در حال دریافت محصولات...";
     try {
+      await loadProductCategories();
       const query = new URLSearchParams({ search: $("#product-search").value.trim(), perPage: "50" });
       const result = await managerApi("/api/admin/products?" + query.toString());
       list.replaceChildren();
@@ -220,7 +242,8 @@
       stock_status: $("#product-stock-status").value,
       status,
       confirmPublish,
-      images: Number($("#product-image-id").value) > 0 ? [{ id: Number($("#product-image-id").value) }] : []
+      images: Number($("#product-image-id").value) > 0 ? [{ id: Number($("#product-image-id").value) }] : [],
+      categories: Array.from($("#product-categories").selectedOptions).map(option => ({ id: Number(option.value) }))
     };
     if (!body.name) return window.alert("نام محصول را وارد کن.");
     const amount = "نام: " + body.name + "\nقیمت عادی: " + (body.regular_price || "ثبت نشده") +
