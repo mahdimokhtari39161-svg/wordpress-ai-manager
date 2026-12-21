@@ -304,7 +304,10 @@
         if (seo.title || seo.description || seo.focusKeyword) {
           await managerApi("/api/admin/products/" + savedProduct.id + "/seo", { method: "POST", body: JSON.stringify(seo) });
         }
-        fillProductEditor(savedProduct);
+        state.selectedProduct = savedProduct;
+        $("#product-id").value = savedProduct.id;
+        $("#product-editor-title").textContent = "ویرایش محصول شماره " + savedProduct.id;
+        if (savedProduct.status) $("#product-status").value = savedProduct.status;
       }
       window.alert(result.message || "محصول ذخیره شد.");
       await loadProducts();
