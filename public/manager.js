@@ -288,7 +288,7 @@
     event.preventDefault();
     const file = $("#media-file").files[0];
     if (!file) return;
-    if (file.size > 6 * 1024 * 1024) return window.alert("حجم تصویر باید حداکثر ۶ مگابایت باشد.");
+    if (file.size > 5 * 1024 * 1024) return window.alert("حجم تصویر باید حداکثر ۵ مگابایت باشد.");
     const button = event.currentTarget.querySelector("button[type=submit]");
     button.disabled = true;
     button.textContent = "در حال بارگذاری...";
