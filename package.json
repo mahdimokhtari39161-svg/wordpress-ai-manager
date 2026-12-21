@@ -1,13 +1,13 @@
 {
   "name": "wordpress-ai-manager",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Persian-first AI assistant and SEO manager for WordPress",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check lib/groq.js && node --check lib/wordpress.js && node --check lib/seo.js && node --check lib/search-console.js && node --check lib/admin-routes.js && node --check public/app.js && node --check public/manager.js"
+    "check": "node --check server.js && node --check lib/groq.js && node --check lib/wordpress.js && node --check lib/seo.js && node --check lib/search-console.js && node --check lib/admin-routes.js && node --check lib/assistant-actions.js && node --check public/app.js && node --check public/manager.js"
   },
   "engines": {
     "node": ">=20"
