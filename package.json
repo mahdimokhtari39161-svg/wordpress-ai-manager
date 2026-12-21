@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check lib/groq.js && node --check lib/wordpress.js && node --check lib/seo.js && node --check public/app.js"
+    "check": "node --check server.js && node --check lib/groq.js && node --check lib/wordpress.js && node --check lib/seo.js && node --check lib/search-console.js && node --check lib/admin-routes.js && node --check public/app.js && node --check public/manager.js"
   },
   "engines": {
     "node": ">=20"
