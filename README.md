@@ -1,53 +1,117 @@
 # WordPress AI Manager
 
-A Persian-first AI control panel for WordPress sites. It is designed to provide:
-- A website-support chat assistant powered by Groq
-- WordPress content discovery through the REST API
-- AI article drafting saved as WordPress drafts (never auto-published)
-- A basic on-page SEO audit
-- A WordPress shortcode widget for the public site
-- A scheduled daily site review
+A Persian-first operations and AI management panel for WordPress and WooCommerce.
 
-## Stack
-- Node.js 20 + Express
-- Groq Chat Completions API (OpenAI-compatible)
-- WordPress REST API + Application Passwords
-- Static dashboard served by Express
+## Included workspaces
 
-## Security first
-This repository must contain source code only. Never commit `.env`, Groq keys, WordPress Application Passwords, admin tokens, backups, or customer data. Store secrets in your hosting provider's environment-variable settings.
+- AI assistant grounded in published WordPress content.
+- AI article drafting with review-first draft creation.
+- Content manager for posts and pages: list, search, edit, create drafts, featured images and Rank Math metadata.
+- Media library: image upload (JPG/PNG/WEBP/GIF up to 5 MB), alt text and metadata editing.
+- WooCommerce products: list, create drafts, edit descriptions, prices, stock, categories/attributes and images.
+- WooCommerce orders: list and manager-approved order-status changes.
+- Customer directory and stone inquiry inbox with lead-status tracking.
+- Stone inquiry form shortcode: [wam_stone_inquiry].
+- Initial on-page SEO audit and optional Google Search Console performance reports.
+- Activity history and content/product change snapshots. Restore is available for posts, pages and products when snapshots exist.
+- Secure WordPress bridge for hosts that block REST API Authorization headers.
 
-The GitHub repository may be public. Anyone can read its code. Keep all credentials out of GitHub.
+## Requirements
 
-## Local development
-1. Install Node.js 20 or newer.
-2. Copy `.env.example` to `.env`.
-3. Fill in the required values locally. Do not commit `.env`.
-4. Run `npm install`.
-5. Run `npm run dev`.
-6. Open `http://localhost:3000`.
+- Node.js 20+
+- WordPress with REST API enabled
+- The companion plugin in wordpress-plugin/wordpress-ai-manager-secure-bridge/
+- WooCommerce for product, order and customer workspaces
+- Rank Math for the Rank Math metadata fields
+- Groq API key for AI features
+- Google OAuth credentials and Search Console property access for optional GSC reporting
+
+## Install or update the WordPress bridge
+
+1. Zip the folder wordpress-plugin/wordpress-ai-manager-secure-bridge/ so that the archive contains the folder and its PHP file.
+2. In WordPress go to Plugins → Add New Plugin → Upload Plugin and upload the ZIP.
+3. For an update of an existing installation, use the WordPress replace/overwrite option if shown. Do not delete the plugin data or remove the plugin folder manually.
+4. Activate the updated plugin.
+5. Open Settings → اتصال امن AI Manager. The previously stored token and connected user ID are retained when the plugin is updated. Only enter a new token if you intentionally rotate it.
+6. Confirm the WordPress connection from the AI Manager dashboard.
+
+The bridge supports the WordPress REST API (/wp/v2), WooCommerce REST API (/wc/v3) and limited private manager routes (/wam/v1). Requests are authenticated with a long random token sent server-to-server over HTTPS. The token must never be embedded in browser JavaScript or committed to GitHub.
 
 ## Environment variables
-- `GROQ_API_KEY`: required for AI features.
-- `GROQ_MODEL`: optional model override. Default: `openai/gpt-oss-120b`. The previous Llama 3.3 70B model was shut down for free/developer tiers on August 16, 2026.
-- `APP_ADMIN_TOKEN`: required to protect dashboard/admin endpoints. Use a long random value.
-- `WP_SITE_URL`: WordPress origin, e.g. `https://example.com`.
-- `WP_USERNAME`: WordPress user with only the permissions the app needs.
-- `WP_APPLICATION_PASSWORD`: Application Password created in that WordPress user's profile.
-- `ALLOWED_ORIGINS`: comma-separated allowed site origins for browser requests.
-- `DAILY_AUDIT_ENABLED`: set to `true` to enable daily review.
-- `TZ`: timezone for the daily review, e.g. `Europe/Berlin`.
 
-## WordPress connection
-Create a dedicated WordPress user with the minimum required role/capabilities. Generate an Application Password from that user's profile and store it only as `WP_APPLICATION_PASSWORD` in the hosting environment. Do not use the user's normal WordPress password.
+Required:
+- GROQ_API_KEY
+- APP_ADMIN_TOKEN
+- WP_SITE_URL
+- WP_BRIDGE_TOKEN
 
-Install the plugin in `wordpress-plugin/wordpress-ai-manager` by uploading the folder as a ZIP under **Plugins → Add New → Upload Plugin**. Activate it, open **Settings → AI Website Assistant**, and enter the deployed backend URL. Then add the shortcode `[wordpress_ai_assistant]` to the page where the chat should appear.
+Optional legacy WordPress fallback:
+- WP_USERNAME
+- WP_APPLICATION_PASSWORD
+
+Optional Google Search Console reporting:
+- GSC_CLIENT_ID
+- GSC_CLIENT_SECRET
+- GSC_REFRESH_TOKEN
+- GSC_SITE_URL (URL-prefix property such as https://example.com/ or a Domain property such as sc-domain:example.com)
+
+Other settings:
+- GROQ_MODEL (default: openai/gpt-oss-120b)
+- ALLOWED_ORIGINS
+- DAILY_AUDIT_ENABLED
+- DAILY_AUDIT_CRON
+- TZ
+
+All secrets belong in the hosting provider's secret environment settings, never in the Git repository.
+
+## WooCommerce setup
+
+The product, order and customer sections require WooCommerce to be active and accessible to the WordPress user stored by the secure bridge. The connected user needs the capabilities required by WooCommerce for the relevant operations (product editing, media upload and order management). Begin with a dedicated administrator or shop-manager account on a staging site, then reduce capabilities only after verifying the exact tasks.
+
+New content and products are created as drafts. Publishing an item, editing product pricing, changing stock, or changing an order status requires a deliberate confirmation in the dashboard. Product REST operations are handled by WooCommerce; the application does not invent prices or product availability.
+
+## Google Search Console
+
+To enable the reporting workspace, create an OAuth client in Google Cloud, grant it read access to the relevant Search Console property, obtain a refresh token for that account, and add the four GSC_* variables to Render. The panel reports only actual Search Console API data. Until these credentials are configured, no fabricated metrics are shown.
+
+## Data retention, backups and recovery
+
+- The WordPress plugin stores a capped activity history (up to 250 recent operations), inquiry records (up to 500) and change snapshots (up to 100) in WordPress options.
+- Snapshots are created before edits to WordPress posts/pages and WooCommerce products. Restore is supported for these content and product snapshots when the previous item could be read before the change.
+- These snapshots are not a full-site backup: they do not include the database, theme/plugin files, settings, orders or uploaded binary media. Keep a separate full backup using a trusted WordPress backup solution such as the site's existing UpdraftPlus installation.
+- Free Render web services can sleep and have ephemeral local filesystems. This app therefore does not depend on local files for persistent content, activity or inquiry storage.
+
+## Security and operational guardrails
+
+- Every manager API endpoint is protected by APP_ADMIN_TOKEN.
+- The secure bridge validates WP_BRIDGE_TOKEN using constant-time comparison.
+- REST paths are restricted to WordPress, WooCommerce and the small set of private manager endpoints.
+- The bridge relies on WordPress/WooCommerce capability checks for the connected user.
+- HTML sent to WordPress is sanitized server-side.
+- New content/product records default to draft. Publishing requires an explicit UI confirmation.
+- Image upload accepts only validated raster image types and is size-limited.
+- Inquiry form input is sanitized and protected by a WordPress nonce and honeypot.
+- The dashboard should remain private; do not share its admin token.
+
+## Run locally
+
+1. Install Node.js 20 or newer.
+2. Copy .env.example to .env.
+3. Fill in the required values locally. Do not commit .env.
+4. Run npm install.
+5. Run npm run check.
+6. Run npm start.
+7. Open http://localhost:3000.
 
 ## Deploy
-The included `render.yaml` describes a free Render web service for testing. Free services can sleep and are not suitable for reliable daily in-process scheduling or production uptime. Review current Render limits and costs before upgrading. Connect this repository to Render, add secret environment variables in the Render dashboard, then deploy. Do not put secret values in `render.yaml`.
 
-## Current MVP limits
-- The SEO audit is a first-pass technical/content checklist, not a Google ranking guarantee.
-- Article generation creates drafts only. Publishing must remain a deliberate human action.
-- Search Console and Analytics integration are not included yet.
-- Daily review requires the service to remain running; a dedicated Render Cron Job can be added when deployment settings are finalized.
+The Render service auto-deploys from the configured Git branch. Check that the Render deploy reaches live before using the latest panel. Configure the environment variables in Render first. Free instances can sleep and are not suitable for guaranteed uptime or reliable in-process cron scheduling; use a separate managed backup process and a dedicated cron service for production-grade schedules.
+
+## Current limitations
+
+- The on-page SEO audit is a practical first-pass check, not a Google ranking guarantee or a substitute for Core Web Vitals testing.
+- Search Console reports require user-supplied Google OAuth configuration.
+- WooCommerce-specific endpoints require WooCommerce to be active and the connected WordPress user to hold the matching capabilities.
+- The inquiry inbox stores form submissions in WordPress options; connect SMTP for reliable email notifications and use appropriate privacy/retention policies.
+- Backups are item-level rollback snapshots, not full WordPress site backups.
+- AI content and suggested metadata require human review for facts, pricing, dimensions, legal claims and product availability.
