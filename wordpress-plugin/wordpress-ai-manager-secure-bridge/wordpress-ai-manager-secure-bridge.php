@@ -97,7 +97,13 @@ final class WAM_Secure_Bridge {
         }
 
         wp_set_current_user($user_id);
-        $request = new WP_REST_Request($method, '/' . $route);
+        $route_parts = wp_parse_url('/' . ltrim($route, '/'));
+        $request = new WP_REST_Request($method, isset($route_parts['path']) ? $route_parts['path'] : '/');
+        if (!empty($route_parts['query'])) {
+            $query_params = array();
+            parse_str($route_parts['query'], $query_params);
+            $request->set_query_params($query_params);
+        }
         if ($method === 'POST') { $request->set_body_params($body); }
         $response = rest_do_request($request);
         if (is_wp_error($response)) {
