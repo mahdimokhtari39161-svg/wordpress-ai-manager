@@ -474,7 +474,7 @@
         row.append(el("strong", "", item.route));
         row.append(el("small", "", formatDate(item.date)));
         const restore = el("button", "button button-outline", "بازگردانی");
-        restore.disabled = !/\/(wp\/v2\/(posts|pages)|wc\/v3\/products)\//.test(item.route || "");
+        restore.disabled = !/\/(wp\/v2\/(posts|pages)|wc\/v3\/products|wam\/v1\/seo)\//.test(item.route || "");
         restore.addEventListener("click", async () => {
           if (!window.confirm("نسخه قبلی این محتوا جایگزین نسخه فعلی شود؟")) return;
           try {
