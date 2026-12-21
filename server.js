@@ -85,7 +85,7 @@ app.get("/api/health", (_req, res) => {
     ok: true,
     app: "WordPress AI Manager",
     groqConfigured: Boolean(process.env.GROQ_API_KEY),
-    wordpressConfigured: Boolean(process.env.WP_SITE_URL && process.env.WP_USERNAME && process.env.WP_APPLICATION_PASSWORD),
+    wordpressConfigured: Boolean(process.env.WP_SITE_URL && (process.env.WP_BRIDGE_TOKEN || (process.env.WP_USERNAME && process.env.WP_APPLICATION_PASSWORD))),
     adminConfigured: Boolean(process.env.APP_ADMIN_TOKEN),
     dailyAuditEnabled: process.env.DAILY_AUDIT_ENABLED === "true"
   });
@@ -223,7 +223,7 @@ app.post("/api/admin/articles/save-draft", async (req, res, next) => {
 app.get("/api/admin/status", async (_req, res) => {
   res.json({
     groqConfigured: Boolean(process.env.GROQ_API_KEY),
-    wordpressConfigured: Boolean(process.env.WP_SITE_URL && process.env.WP_USERNAME && process.env.WP_APPLICATION_PASSWORD),
+    wordpressConfigured: Boolean(process.env.WP_SITE_URL && (process.env.WP_BRIDGE_TOKEN || (process.env.WP_USERNAME && process.env.WP_APPLICATION_PASSWORD))),
     adminConfigured: Boolean(process.env.APP_ADMIN_TOKEN),
     latestDailyAudit
   });
