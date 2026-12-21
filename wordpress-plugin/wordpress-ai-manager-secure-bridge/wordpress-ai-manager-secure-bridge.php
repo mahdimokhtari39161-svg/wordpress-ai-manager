@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WordPress AI Manager Secure Bridge
  * Description: Secure server-to-server bridge for WordPress AI Manager, content, media, WooCommerce and audit history.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Requires PHP: 7.4
  */
 
@@ -234,6 +234,7 @@ final class WAM_Secure_Bridge {
         }
         array_unshift($items, $item);
         update_option(self::OPTION_INQUIRIES, array_slice($items, 0, 500), false);
+        $this->save_activity('INQUIRY', '/wam/v1/inquiries', 201);
         wp_send_json_success(array('inquiry' => $item));
     }
 
@@ -310,7 +311,7 @@ final class WAM_Secure_Bridge {
         $route = isset($_POST['route']) ? '/' . ltrim((string) wp_unslash($_POST['route']), '/') : '';
         $method = isset($_POST['method']) ? strtoupper((string) wp_unslash($_POST['method'])) : 'GET';
         $body_raw = isset($_POST['body']) ? (string) wp_unslash($_POST['body']) : '';
-        if (!in_array($method, array('GET', 'POST', 'PUT', 'PATCH', 'DELETE'), true)) {
+        if (!in_array($method, array('GET', 'POST', 'PUT', 'PATCH'), true)) {
             wp_send_json_error(array('message' => 'روش درخواست مجاز نیست.'), 405);
         }
         $body = array();
@@ -422,6 +423,9 @@ final class WAM_Secure_Bridge {
         if (!$product && function_exists('is_product') && is_product()) { $product = sanitize_text_field(get_the_title(get_the_ID())); }
         ob_start();
         ?>
+        <?php if (isset($_GET['wam_inquiry']) && sanitize_text_field(wp_unslash($_GET['wam_inquiry'])) === 'sent') : ?>
+            <div class="wam-inquiry-success" role="status">درخواست شما ثبت شد. با شما تماس خواهیم گرفت.</div>
+        <?php endif; ?>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="wam-stone-inquiry" style="max-width:620px;display:grid;gap:12px">
             <input type="hidden" name="action" value="wam_submit_inquiry">
             <input type="hidden" name="product" value="<?php echo esc_attr($product); ?>">
