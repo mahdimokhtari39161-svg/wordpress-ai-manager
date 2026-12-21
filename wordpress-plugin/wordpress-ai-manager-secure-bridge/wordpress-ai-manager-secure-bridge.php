@@ -240,16 +240,23 @@ final class WAM_Secure_Bridge {
             if (!isset($backup['id']) || !hash_equals((string) $backup['id'], (string) $backup_id)) { continue; }
             $route = isset($backup['route']) ? $backup['route'] : '';
             $snapshot = isset($backup['snapshot']) && is_array($backup['snapshot']) ? $backup['snapshot'] : array();
-            if (!preg_match('#^/(?:wp/v2)/(posts|pages)/([0-9]+)$#', $route, $match)) {
-                wp_send_json_error(array('message' => 'بازگردانی خودکار فعلاً فقط برای مقاله‌ها و برگه‌ها فعال است.'), 400);
+            $is_post = preg_match('#^/(?:wp/v2)/(posts|pages)/([0-9]+)$#', $route, $match);
+            $is_product = preg_match('#^/(?:wc/v3)/products/([0-9]+)$#', $route, $product_match);
+            if (!$is_post && !$is_product) {
+                wp_send_json_error(array('message' => 'بازگردانی برای این نوع داده فعال نیست.'), 400);
             }
-            $post_id = (int) $match[2];
-            if (!current_user_can('edit_post', $post_id)) {
+            $post_id = $is_post ? (int) $match[2] : (int) $product_match[1];
+            if ($is_post && !current_user_can('edit_post', $post_id)) {
                 wp_send_json_error(array('message' => 'اجازه بازگردانی این محتوا را ندارید.'), 403);
             }
-            $allowed = array('title', 'content', 'excerpt', 'slug', 'status', 'featured_media');
+            if ($is_product && !current_user_can('edit_products')) {
+                wp_send_json_error(array('message' => 'اجازه بازگردانی محصول را ندارید.'), 403);
+            }
+            $allowed = $is_product
+                ? array('name', 'description', 'short_description', 'regular_price', 'sale_price', 'status', 'catalog_visibility', 'manage_stock', 'stock_quantity', 'stock_status', 'categories', 'images', 'attributes', 'type')
+                : array('title', 'content', 'excerpt', 'slug', 'status', 'featured_media');
             $payload = array_intersect_key($snapshot, array_flip($allowed));
-            $request = new WP_REST_Request('POST', $route);
+            $request = new WP_REST_Request($is_product ? 'PUT' : 'POST', $route);
             $request->set_body_params($payload);
             $response = rest_do_request($request);
             if (is_wp_error($response) || $response->get_status() >= 400) {
@@ -308,6 +315,27 @@ final class WAM_Secure_Bridge {
             $this->restore_backup($restore_match[1]);
         }
         if ($route === '/wam/v1/inquiries') { $this->handle_inquiries($method, $body); }
+        if (preg_match('#^/wam/v1/inquiries/([a-f0-9-]+)$#i', $route, $inquiry_match) && $method === 'POST') {
+            $items = get_option(self::OPTION_INQUIRIES, array());
+            if (!is_array($items)) { $items = array(); }
+            $updated = false;
+            foreach ($items as &$inquiry) {
+                if (isset($inquiry['id']) && hash_equals((string) $inquiry['id'], (string) $inquiry_match[1])) {
+                    $status_value = sanitize_key($body['status'] ?? '');
+                    if (!in_array($status_value, array('new', 'contacted', 'quoted', 'closed'), true)) {
+                        wp_send_json_error(array('message' => 'وضعیت استعلام معتبر نیست.'), 400);
+                    }
+                    $inquiry['status'] = $status_value;
+                    $updated = true;
+                    break;
+                }
+            }
+            unset($inquiry);
+            if (!$updated) { wp_send_json_error(array('message' => 'استعلام پیدا نشد.'), 404); }
+            update_option(self::OPTION_INQUIRIES, $items, false);
+            $this->save_activity('UPDATE', $route, 200);
+            wp_send_json_success(array('updated' => true, 'status' => $status_value));
+        }
 
         if (!preg_match('#^/(?:wp/v2|wc/v3)/[A-Za-z0-9_./-]+(?:\?[A-Za-z0-9_=%&.,+:%-]*)?$#', $route)) {
             wp_send_json_error(array('message' => 'مسیر REST API مجاز نیست.'), 400);
@@ -319,7 +347,10 @@ final class WAM_Secure_Bridge {
         if (!empty($parts['query'])) { parse_str($parts['query'], $query); }
         $rest_path = $api_route;
         $backup_id = '';
-        if ($method !== 'GET' && preg_match('#^/(?:wp/v2)/(posts|pages)/([0-9]+)$#', $api_route, $entity_match)) {
+        if ($method !== 'GET' && (
+            preg_match('#^/(?:wp/v2)/(posts|pages)/([0-9]+)$#', $api_route, $entity_match) ||
+            preg_match('#^/(?:wc/v3)/products/([0-9]+)$#', $api_route, $product_entity_match)
+        )) {
             $snapshot = $this->get_rest_data($route);
             if (is_array($snapshot)) { $backup_id = $this->save_backup($api_route, $snapshot); }
         }
