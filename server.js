@@ -11,6 +11,7 @@ const sanitizeHtml = require("sanitize-html");
 const { groqChat } = require("./lib/groq");
 const { testWordPressConnection, getPublishedPosts, createDraftPost } = require("./lib/wordpress");
 const { runSeoAudit } = require("./lib/seo");
+const { registerAdminRoutes } = require("./lib/admin-routes");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -28,7 +29,7 @@ app.use(cors({
   methods: ["GET", "POST", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
-app.use(express.json({ limit: "100kb" }));
+app.use(express.json({ limit: "10mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 const publicChatLimiter = require("express-rate-limit").rateLimit({
@@ -219,6 +220,8 @@ app.post("/api/admin/articles/save-draft", async (req, res, next) => {
     });
   } catch (error) { next(error); }
 });
+
+registerAdminRoutes(app, { sanitizeHtml });
 
 app.get("/api/admin/status", async (_req, res) => {
   res.json({
