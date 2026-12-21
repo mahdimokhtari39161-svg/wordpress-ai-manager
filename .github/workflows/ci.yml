@@ -2,7 +2,7 @@ name: Validate project
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/manager-suite-v1]
   pull_request:
     branches: [main]
 
@@ -25,4 +25,4 @@ jobs:
         with:
           php-version: '8.2'
       - name: Check WordPress plugin PHP syntax
-        run: php -l wordpress-plugin/wordpress-ai-manager/wordpress-ai-manager.php
+        run: php -l wordpress-plugin/wordpress-ai-manager-secure-bridge/wordpress-ai-manager-secure-bridge.php
