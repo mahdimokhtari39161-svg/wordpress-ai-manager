@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WordPress AI Manager Secure Bridge
  * Description: Secure server-to-server bridge for WordPress AI Manager, content, media, WooCommerce and audit history.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Requires PHP: 7.4
  */
 
@@ -131,11 +131,11 @@ final class WAM_Secure_Bridge {
             wp_send_json_error(array('message' => 'فقط تصویر JPG، PNG، WEBP یا GIF مجاز است.'), 415);
         }
         $encoded = isset($body['data_base64']) ? (string) $body['data_base64'] : '';
-        if ($encoded === '' || strlen($encoded) > 9000000) {
-            wp_send_json_error(array('message' => 'فایل خالی یا بزرگ‌تر از حد مجاز است (حداکثر حدود ۶ مگابایت).'), 413);
+        if ($encoded === '' || strlen($encoded) > 7000000) {
+            wp_send_json_error(array('message' => 'فایل خالی یا بزرگ‌تر از حد مجاز است (حداکثر حدود ۵ مگابایت).'), 413);
         }
         $binary = base64_decode($encoded, true);
-        if ($binary === false || strlen($binary) > 6500000) {
+        if ($binary === false || strlen($binary) > 5000000) {
             wp_send_json_error(array('message' => 'محتوای فایل معتبر نیست یا حجم آن زیاد است.'), 400);
         }
         $upload_dir = wp_upload_dir();
