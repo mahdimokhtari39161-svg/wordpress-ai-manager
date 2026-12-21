@@ -3,7 +3,8 @@
   const el = (tag, className, value) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (value !== undefined && value !== null) node.textContent = String(value);
+    if (value && typeof value === "object" && value.nodeType) node.append(value);
+    else if (value !== undefined && value !== null) node.textContent = String(value);
     return node;
   };
   const state = { contentType: "posts", selectedProduct: null, mediaTarget: "product" };
