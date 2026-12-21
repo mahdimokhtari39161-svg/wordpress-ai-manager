@@ -7,7 +7,7 @@
     else if (value !== undefined && value !== null) node.textContent = String(value);
     return node;
   };
-  const state = { contentType: "posts", selectedProduct: null, mediaTarget: "product", categories: [] };
+  const state = { contentType: "posts", selectedProduct: null, mediaTarget: "product", categories: [], pendingAction: null };
 
   async function managerApi(path, options = {}) {
     const token = sessionStorage.getItem("wpai_admin_token") || "";
@@ -25,6 +25,103 @@
   function showError(container, message) {
     container.replaceChildren(el("p", "inline-error", message));
   }
+
+  function renderCommandPlan(plan) {
+    const box = $("#command-plan");
+    box.replaceChildren();
+    state.pendingAction = plan?.ready ? plan : null;
+    $("#execute-command").disabled = !plan?.ready;
+    if (!plan?.ready) {
+      box.append(el("p", "command-clarification", plan?.clarification || "برای این دستور به اطلاعات دقیق‌تری نیاز دارم."));
+      return;
+    }
+    const labels = {
+      create_article_draft: "ساخت مقاله پیش‌نویس",
+      update_article: "ویرایش مقاله یا برگه",
+      create_product_draft: "ساخت محصول پیش‌نویس",
+      update_product: "ویرایش محصول و قیمت",
+      update_seo: "به‌روزرسانی سئو"
+    };
+    box.append(el("strong", "command-summary", plan.summary || "پیشنهاد آماده است."));
+    box.append(el("span", "command-action-type", labels[plan.action?.type] || plan.action?.type || "عملیات پیشنهادی"));
+    const preview = el("pre", "command-fields");
+    const fields = plan.action?.fields || {};
+    const safeFields = { ...fields };
+    if (safeFields.content_html) {
+      safeFields.content_preview = String(safeFields.content_html).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 900);
+      delete safeFields.content_html;
+    }
+    preview.textContent = JSON.stringify(safeFields, null, 2).slice(0, 5000);
+    box.append(preview);
+    box.append(el("p", "form-help", "این فقط پیش‌نمایش است. برای اعمال، دکمه «تأیید و اجرای تغییر» را بزن."));
+  }
+
+  async function planCommand(event) {
+    event.preventDefault();
+    const instruction = $("#command-input").value.trim();
+    if (!instruction) return;
+    const button = $("#plan-command");
+    button.disabled = true;
+    button.textContent = "در حال تحلیل...";
+    $("#execute-command").disabled = true;
+    state.pendingAction = null;
+    $("#command-plan").replaceChildren(el("p", "form-help", "در حال بررسی نوشته‌ها و محصولات و ساخت پیشنهاد..."));
+    try {
+      const plan = await managerApi("/api/admin/assistant/plan", {
+        method: "POST",
+        body: JSON.stringify({ instruction })
+      });
+      renderCommandPlan(plan);
+    } catch (error) {
+      $("#command-plan").replaceChildren(el("p", "inline-error", error.message));
+    } finally {
+      button.disabled = false;
+      button.textContent = "تحلیل دستور و آماده‌سازی پیشنهاد";
+    }
+  }
+
+  async function executeCommand() {
+    const plan = state.pendingAction;
+    if (!plan?.ready) return;
+    let warning = "عملیات زیر انجام شود؟\n\n" + plan.summary;
+    if (["update_article", "update_product", "update_seo"].includes(plan.action?.type)) {
+      warning += "\n\nتوجه: این تغییر ممکن است بلافاصله روی محتوای منتشرشده یا صفحه محصول سایت اعمال شود.";
+    } else {
+      warning += "\n\nمورد جدید فقط به‌صورت پیش‌نویس ساخته خواهد شد.";
+    }
+    if (!window.confirm(warning)) return;
+    const button = $("#execute-command");
+    button.disabled = true;
+    button.textContent = "در حال اجرا...";
+    try {
+      const result = await managerApi("/api/admin/assistant/execute", {
+        method: "POST",
+        body: JSON.stringify({ action: plan.action })
+      });
+      state.pendingAction = null;
+      $("#command-plan").replaceChildren(
+        el("strong", "command-summary", result.message || "عملیات با موفقیت انجام شد."),
+        el("p", "form-help", result.id ? "شناسه ثبت‌شده: " + result.id : "عملیات ثبت شد.")
+      );
+      $("#command-input").value = "";
+      await Promise.all([loadContentQuietly(), loadProductsQuietly()]);
+      window.alert(result.message || "عملیات با موفقیت انجام شد.");
+    } catch (error) {
+      window.alert("اجرای عملیات ناموفق بود: " + error.message);
+      button.disabled = false;
+    } finally {
+      button.textContent = "تأیید و اجرای تغییر";
+    }
+  }
+
+  async function loadContentQuietly() {
+    try { await loadContent(); } catch { /* The manager view may not be open. */ }
+  }
+
+  async function loadProductsQuietly() {
+    try { await loadProducts(); } catch { /* The manager view may not be open. */ }
+  }
+
 
   function openView(name) {
     const button = document.querySelector('[data-view="' + name + '"]');
@@ -577,6 +674,8 @@
     $("#load-customers").addEventListener("click", loadCustomers);
     $("#load-activity").addEventListener("click", loadActivity);
     $("#load-gsc").addEventListener("click", loadGsc);
+    $("#command-form").addEventListener("submit", planCommand);
+    $("#execute-command").addEventListener("click", executeCommand);
     document.querySelectorAll('[data-view="content"]').forEach(button => button.addEventListener("click", () => { if (!$("#content-list").dataset.loaded) { loadContent(); $("#content-list").dataset.loaded = "1"; } }));
     document.querySelectorAll('[data-view="media"]').forEach(button => button.addEventListener("click", () => { loadMedia(); }));
     document.querySelectorAll('[data-view="products"]').forEach(button => button.addEventListener("click", () => { loadProducts(); }));
