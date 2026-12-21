@@ -1,4 +1,4 @@
-# WordPress AI Manager Secure Bridge 1.2.0
+# WordPress AI Manager Secure Bridge 1.2.1
 
 این افزونه ارتباط سرور به سرور میان WordPress AI Manager و وردپرس را ایمن می‌کند.
 
