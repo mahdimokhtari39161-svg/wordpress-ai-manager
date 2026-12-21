@@ -535,6 +535,7 @@
     $("#load-products").addEventListener("click", loadProducts);
     $("#product-editor").addEventListener("submit", saveProduct);
     $("#open-media-for-product").addEventListener("click", () => { state.mediaTarget = "product"; openView("media"); loadMedia(); });
+    $("#open-media-for-content").addEventListener("click", () => { state.mediaTarget = "content"; openView("media"); loadMedia(); });
     $("#load-orders").addEventListener("click", loadOrders);
     $("#order-status").addEventListener("change", loadOrders);
     $("#load-inquiries").addEventListener("click", loadInquiries);
