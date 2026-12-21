@@ -111,11 +111,10 @@ final class WAM_Secure_Bridge {
     private function get_rest_data($route) {
         $parts = wp_parse_url('/' . ltrim($route, '/'));
         $request = new WP_REST_Request('GET', isset($parts['path']) ? $parts['path'] : '/');
-        if (!empty($parts['query'])) {
-            $query = array();
-            parse_str($parts['query'], $query);
-            $request->set_query_params($query);
-        }
+        $query = array();
+        if (!empty($parts['query'])) { parse_str($parts['query'], $query); }
+        if (strpos($route, '/wp/v2/') === 0) { $query['context'] = 'edit'; }
+        if ($query) { $request->set_query_params($query); }
         $response = rest_do_request($request);
         if (is_wp_error($response) || $response->get_status() >= 400) { return null; }
         return rest_get_server()->response_to_data($response, false);
@@ -268,6 +267,15 @@ final class WAM_Secure_Bridge {
                 $this->save_backup($route, $current);
                 $this->save_activity('RESTORE', $route, 200);
                 wp_send_json_success(array('restored' => true, 'id' => $post_id));
+            }
+            $current_snapshot = $this->get_rest_data($route);
+            if (is_array($current_snapshot)) { $this->save_backup($route, $current_snapshot); }
+            if ($is_post) {
+                foreach (array('title', 'content', 'excerpt') as $field) {
+                    if (isset($snapshot[$field]) && is_array($snapshot[$field])) {
+                        $snapshot[$field] = $snapshot[$field]['raw'] ?? $snapshot[$field]['rendered'] ?? '';
+                    }
+                }
             }
             $allowed = $is_product
                 ? array('name', 'description', 'short_description', 'regular_price', 'sale_price', 'status', 'catalog_visibility', 'manage_stock', 'stock_quantity', 'stock_status', 'categories', 'images', 'attributes', 'dimensions', 'type')
