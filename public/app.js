@@ -11,6 +11,13 @@ const pageTitles = {
   assistant: "دستیار هوشمند",
   seo: "بررسی سئو",
   articles: "تولید مقاله",
+  content: "مدیریت محتوا",
+  media: "تصاویر و گالری",
+  products: "محصولات و قیمت",
+  orders: "سفارش‌ها",
+  inquiries: "استعلام‌ها و مشتریان",
+  activity: "سوابق و بازگردانی",
+  reports: "گزارش گوگل",
   settings: "اتصال‌ها و تنظیمات"
 };
 
