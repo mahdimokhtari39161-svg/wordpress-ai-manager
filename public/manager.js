@@ -147,6 +147,7 @@
     $("#product-description").value = "";
     $("#product-short-description").value = "";
     $("#product-categories").selectedIndex = -1;
+    ["#product-stone-type","#product-color","#product-finish","#product-thickness","#product-usage","#product-length","#product-width","#product-height"].forEach(selector => { $(selector).value = ""; });
     $("#product-regular-price").value = "";
     $("#product-sale-price").value = "";
     $("#product-stock").value = "";
@@ -165,6 +166,15 @@
     $("#product-short-description").value = item.short_description || "";
     const selectedCategoryIds = new Set((item.categories || []).map(category => Number(category.id)));
     Array.from($("#product-categories").options).forEach(option => { option.selected = selectedCategoryIds.has(Number(option.value)); });
+    const attribute = name => item.attributes?.find(value => value.name === name)?.options?.[0] || "";
+    $("#product-stone-type").value = attribute("نوع سنگ");
+    $("#product-color").value = attribute("رنگ");
+    $("#product-finish").value = attribute("نوع پرداخت");
+    $("#product-thickness").value = attribute("ضخامت");
+    $("#product-usage").value = attribute("کاربرد");
+    $("#product-length").value = item.dimensions?.length || "";
+    $("#product-width").value = item.dimensions?.width || "";
+    $("#product-height").value = item.dimensions?.height || "";
     $("#product-regular-price").value = item.regular_price || "";
     $("#product-sale-price").value = item.sale_price || "";
     $("#product-stock").value = item.stock_quantity ?? "";
@@ -243,7 +253,19 @@
       status,
       confirmPublish,
       images: Number($("#product-image-id").value) > 0 ? [{ id: Number($("#product-image-id").value) }] : [],
-      categories: Array.from($("#product-categories").selectedOptions).map(option => ({ id: Number(option.value) }))
+      categories: Array.from($("#product-categories").selectedOptions).map(option => ({ id: Number(option.value) })),
+      attributes: [
+        ["نوع سنگ", $("#product-stone-type").value],
+        ["رنگ", $("#product-color").value],
+        ["نوع پرداخت", $("#product-finish").value],
+        ["ضخامت", $("#product-thickness").value],
+        ["کاربرد", $("#product-usage").value]
+      ].filter(([, value]) => value.trim()).map(([name, value]) => ({ name, options: [value.trim()], visible: true, variation: false })),
+      dimensions: {
+        length: $("#product-length").value.trim(),
+        width: $("#product-width").value.trim(),
+        height: $("#product-height").value.trim()
+      }
     };
     if (!body.name) return window.alert("نام محصول را وارد کن.");
     const amount = "نام: " + body.name + "\nقیمت عادی: " + (body.regular_price || "ثبت نشده") +
