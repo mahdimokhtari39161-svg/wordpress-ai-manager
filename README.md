@@ -6,9 +6,10 @@ A Persian-first operations and AI management panel for WordPress and WooCommerce
 
 - AI assistant grounded in published WordPress content.
 - AI article drafting with review-first draft creation.
+- Natural-language command planner: prepares article, content, product and Rank Math changes for human approval before execution.
 - Content manager for posts and pages: list, search, edit, create drafts, featured images and Rank Math metadata.
 - Media library: image upload (JPG/PNG/WEBP/GIF up to 5 MB), alt text and metadata editing.
-- WooCommerce products: list, create drafts, edit descriptions, prices, stock, categories/attributes and images.
+- WooCommerce products: list, create drafts, edit descriptions, prices, stock, categories, stone attributes, dimensions, price units, Rank Math metadata and multi-image galleries.
 - WooCommerce orders: list and manager-approved order-status changes.
 - Customer directory and stone inquiry inbox with lead-status tracking.
 - Stone inquiry form shortcode: [wam_stone_inquiry].
@@ -35,7 +36,7 @@ A Persian-first operations and AI management panel for WordPress and WooCommerce
 5. Open Settings → اتصال امن AI Manager. The previously stored token and connected user ID are retained when the plugin is updated. Only enter a new token if you intentionally rotate it.
 6. Confirm the WordPress connection from the AI Manager dashboard.
 
-The bridge supports the WordPress REST API (/wp/v2), WooCommerce REST API (/wc/v3) and limited private manager routes (/wam/v1). Requests are authenticated with a long random token sent server-to-server over HTTPS. The token must never be embedded in browser JavaScript or committed to GitHub.
+The companion bridge is version 1.2.2. It supports the WordPress REST API (/wp/v2), WooCommerce REST API (/wc/v3) and limited private manager routes (/wam/v1). Requests are authenticated with a long random token sent server-to-server over HTTPS. The token must never be embedded in browser JavaScript or committed to GitHub.
 
 ## Environment variables
 
@@ -92,6 +93,7 @@ To enable the reporting workspace, create an OAuth client in Google Cloud, grant
 - Image upload accepts only validated raster image types and is size-limited.
 - Inquiry form input is sanitized and protected by a WordPress nonce and honeypot.
 - The dashboard should remain private; do not share its admin token.
+- Natural-language actions are restricted to draft creation, content/product edits and SEO metadata. They are never auto-executed: the manager must inspect and confirm each action.
 
 ## Run locally
 
@@ -114,4 +116,4 @@ The Render service auto-deploys from the configured Git branch. Check that the R
 - WooCommerce-specific endpoints require WooCommerce to be active and the connected WordPress user to hold the matching capabilities.
 - The inquiry inbox stores form submissions in WordPress options; connect SMTP for reliable email notifications and use appropriate privacy/retention policies.
 - Backups are item-level rollback snapshots, not full WordPress site backups.
-- AI content and suggested metadata require human review for facts, pricing, dimensions, legal claims and product availability.
+- AI content and suggested metadata require human review for facts, pricing, dimensions, legal claims and product availability. The action planner only has context for up to 50 posts, 50 pages and 50 products per plan.
