@@ -299,6 +299,23 @@ final class WAM_Secure_Bridge {
         if (preg_match('#^/wam/v1/seo/([0-9]+)$#', $route, $seo_match) && $method === 'POST') {
             wp_send_json_success($this->handle_seo_update((int) $seo_match[1], $body));
         }
+        if (preg_match('#^/wam/v1/media/([0-9]+)$#', $route, $media_match) && $method === 'POST') {
+            $media_id = (int) $media_match[1];
+            if (!current_user_can('upload_files') || !get_post($media_id) || get_post_type($media_id) !== 'attachment') {
+                wp_send_json_error(array('message' => 'رسانه پیدا نشد یا اجازه ویرایش آن وجود ندارد.'), 403);
+            }
+            if (array_key_exists('alt_text', $body)) {
+                update_post_meta($media_id, '_wp_attachment_image_alt', sanitize_text_field((string) $body['alt_text']));
+            }
+            if (array_key_exists('title', $body)) {
+                wp_update_post(array('ID' => $media_id, 'post_title' => sanitize_text_field((string) $body['title'])));
+            }
+            wp_send_json_success(array(
+                'id' => $media_id,
+                'alt_text' => get_post_meta($media_id, '_wp_attachment_image_alt', true),
+                'title' => get_the_title($media_id)
+            ));
+        }
         if ($route === '/wam/v1/activity' && $method === 'GET') {
             $items = get_option(self::OPTION_ACTIVITY, array());
             wp_send_json_success(array('activity' => is_array($items) ? $items : array()));
