@@ -185,6 +185,7 @@
               <label>ارتفاع / ضخامت<input id="product-height" inputmode="decimal"></label>
             </div>
             <p class="form-help">ابعاد بر اساس واحد اندازه‌گیری تنظیم‌شده در ووکامرس ذخیره می‌شوند.</p>
+            <label>واحد فروش / قیمت<select id="product-price-unit"><option value="">انتخاب واحد</option><option value="مترمربع">مترمربع</option><option value="متر طول">متر طول</option><option value="عدد">عدد</option><option value="کیلوگرم">کیلوگرم</option><option value="استعلام قیمت">استعلام قیمت</option></select></label>
             <div class="form-row">
               <label>قیمت عادی<input id="product-regular-price" inputmode="decimal" placeholder="مثلاً 2500000"></label>
               <label>قیمت تخفیفی<input id="product-sale-price" inputmode="decimal"></label>
@@ -195,7 +196,8 @@
               <label>وضعیت موجودی<select id="product-stock-status"><option value="instock">موجود</option><option value="outofstock">ناموجود</option><option value="onbackorder">پیش‌سفارش</option></select></label>
             </div>
             <label>شناسه تصویر شاخص<input id="product-image-id" type="number" min="0" placeholder="از کتابخانه تصاویر انتخاب کن"></label>
-            <button type="button" class="button button-outline" id="open-media-for-product">انتخاب تصویر از کتابخانه</button>
+            <label>شناسه تصاویر گالری (با ویرگول جدا کن)<input id="product-gallery-ids" placeholder="مثلاً 125, 130, 142"></label>
+            <button type="button" class="button button-outline" id="open-media-for-product">انتخاب تصاویر از کتابخانه</button>
             <label class="inline-check"><input id="product-confirm-publish" type="checkbox"> انتشار محصول پس از ذخیره (نیازمند تأیید مجدد)</label>
             <button type="submit" class="button button-primary button-wide">ذخیره محصول</button>
             <p class="form-help">قیمت‌ها و موجودی فقط پس از تأیید تو به ووکامرس ارسال می‌شوند. محصول جدید به‌صورت پیش‌نویس ساخته می‌شود.</p>
