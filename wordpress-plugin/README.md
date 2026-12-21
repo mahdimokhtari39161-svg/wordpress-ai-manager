@@ -1,4 +1,4 @@
-# WordPress AI Manager Secure Bridge 1.2.1
+# WordPress AI Manager Secure Bridge 1.2.2
 
 این افزونه ارتباط سرور به سرور میان WordPress AI Manager و وردپرس را ایمن می‌کند.
 
@@ -14,7 +14,7 @@
 ## امکانات افزوده‌شده
 
 - پل REST امن برای مسیرهای WordPress /wp/v2 و WooCommerce /wc/v3
-- پشتیبانی از GET، POST، PUT، PATCH و DELETE پس از کنترل مجوزهای وردپرس
+- پشتیبانی از GET، POST، PUT و PATCH پس از کنترل مجوزهای وردپرس
 - بارگذاری تصویر با اعتبارسنجی نوع و محتوای فایل (JPG/PNG/WEBP/GIF، حداکثر ۵ مگابایت)
 - ویرایش متادیتای Rank Math برای مقاله‌ها و برگه‌ها
 - ثبت سابقه عملیات و snapshot قبل از تغییر مقاله، برگه و محصول ووکامرس
