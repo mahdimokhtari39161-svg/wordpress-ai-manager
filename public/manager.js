@@ -154,6 +154,8 @@
     $("#product-stock-status").value = "instock";
     $("#product-status").value = "draft";
     $("#product-image-id").value = "";
+    $("#product-gallery-ids").value = "";
+    $("#product-price-unit").value = "";
     $("#product-confirm-publish").checked = false;
     $("#product-editor-title").textContent = "محصول جدید (پیش‌نویس)";
   }
@@ -181,6 +183,8 @@
     $("#product-stock-status").value = item.stock_status || "instock";
     $("#product-status").value = item.status || "draft";
     $("#product-image-id").value = item.images?.[0]?.id || "";
+    $("#product-gallery-ids").value = (item.images || []).slice(1).map(image => image.id).join(", ");
+    $("#product-price-unit").value = attribute("واحد فروش");
     $("#product-confirm-publish").checked = false;
     $("#product-editor-title").textContent = "ویرایش محصول شماره " + item.id;
   }
@@ -252,14 +256,20 @@
       stock_status: $("#product-stock-status").value,
       status,
       confirmPublish,
-      images: Number($("#product-image-id").value) > 0 ? [{ id: Number($("#product-image-id").value) }] : [],
+      images: (() => {
+        const ids = ($("#product-gallery-ids").value.match(/\d+/g) || []).map(Number).filter(value => Number.isSafeInteger(value) && value > 0);
+        const featured = Number($("#product-image-id").value);
+        const unique = [...new Set([featured, ...ids].filter(value => Number.isSafeInteger(value) && value > 0))];
+        return unique.map((id, index) => ({ id, ...(index === 0 ? { position: 0 } : {}) }));
+      })(),
       categories: Array.from($("#product-categories").selectedOptions).map(option => ({ id: Number(option.value) })),
       attributes: [
         ["نوع سنگ", $("#product-stone-type").value],
         ["رنگ", $("#product-color").value],
         ["نوع پرداخت", $("#product-finish").value],
         ["ضخامت", $("#product-thickness").value],
-        ["کاربرد", $("#product-usage").value]
+        ["کاربرد", $("#product-usage").value],
+        ["واحد فروش", $("#product-price-unit").value]
       ].filter(([, value]) => value.trim()).map(([name, value]) => ({ name, options: [value.trim()], visible: true, variation: false })),
       dimensions: {
         length: $("#product-length").value.trim(),
@@ -319,7 +329,11 @@
             $("#content-featured").value = item.id;
             openView("content");
           } else {
-            $("#product-image-id").value = item.id;
+            const currentIds = ($("#product-gallery-ids").value.match(/\d+/g) || []).map(Number);
+            const featuredId = Number($("#product-image-id").value);
+            if (!featuredId) $("#product-image-id").value = item.id;
+            const nextIds = [...new Set([...currentIds, item.id].filter(value => value !== Number($("#product-image-id").value)))];
+            $("#product-gallery-ids").value = nextIds.join(", ");
             openView("products");
           }
           window.alert("شناسه تصویر " + item.id + " انتخاب شد. برای ثبت نهایی، فرم مربوطه را ذخیره کن.");
