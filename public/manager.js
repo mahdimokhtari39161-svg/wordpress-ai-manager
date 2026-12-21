@@ -156,6 +156,9 @@
     $("#product-image-id").value = "";
     $("#product-gallery-ids").value = "";
     $("#product-price-unit").value = "";
+    $("#product-seo-title").value = "";
+    $("#product-seo-description").value = "";
+    $("#product-seo-keyword").value = "";
     $("#product-confirm-publish").checked = false;
     $("#product-editor-title").textContent = "محصول جدید (پیش‌نویس)";
   }
@@ -185,6 +188,10 @@
     $("#product-image-id").value = item.images?.[0]?.id || "";
     $("#product-gallery-ids").value = (item.images || []).slice(1).map(image => image.id).join(", ");
     $("#product-price-unit").value = attribute("واحد فروش");
+    const rankMeta = key => item.meta_data?.find(meta => meta.key === key)?.value || "";
+    $("#product-seo-title").value = rankMeta("_rank_math_title");
+    $("#product-seo-description").value = rankMeta("_rank_math_description");
+    $("#product-seo-keyword").value = rankMeta("_rank_math_focus_keyword");
     $("#product-confirm-publish").checked = false;
     $("#product-editor-title").textContent = "ویرایش محصول شماره " + item.id;
   }
@@ -287,8 +294,19 @@
         method: id ? "PUT" : "POST",
         body: JSON.stringify(id ? body : { ...body, status: "draft" })
       });
+      const savedProduct = result.item;
+      if (savedProduct?.id) {
+        const seo = {
+          title: $("#product-seo-title").value.trim(),
+          description: $("#product-seo-description").value.trim(),
+          focusKeyword: $("#product-seo-keyword").value.trim()
+        };
+        if (seo.title || seo.description || seo.focusKeyword) {
+          await managerApi("/api/admin/products/" + savedProduct.id + "/seo", { method: "POST", body: JSON.stringify(seo) });
+        }
+        fillProductEditor(savedProduct);
+      }
       window.alert(result.message || "محصول ذخیره شد.");
-      if (result.item?.id) fillProductEditor(result.item);
       await loadProducts();
     } catch (error) {
       window.alert("ذخیره محصول ناموفق بود: " + error.message);
